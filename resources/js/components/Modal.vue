@@ -29,7 +29,7 @@
             <div
               v-if="show"
               :class="[
-                'relative bg-white rounded-lg shadow-xl',
+                'relative bg-white dark:bg-gray-800 ui-squircle-modal rounded-squircle-modal shadow-xl border border-gray-200/60 dark:border-gray-700/60',
                 'w-full',
                 sizeClasses
               ]"
@@ -65,7 +65,7 @@
               </div>
 
               <!-- Footer -->
-              <div v-if="$slots.footer" class="px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
+              <div v-if="$slots.footer" class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 ui-squircle-modal-footer">
                 <slot name="footer"></slot>
               </div>
             </div>

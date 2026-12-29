@@ -33,7 +33,7 @@
     
     <!-- Modern Submenu -->
     <div 
-      v-if="item.children && item.children.length > 0" 
+      v-if="item.children && item.children.length > 0 && !collapsed" 
       class="overflow-hidden transition-all duration-300 ease-out"
       :class="isExpanded ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0'"
     >
@@ -45,12 +45,12 @@
           :class="[
             'modern-sidebar-item cursor-pointer text-sm',
             {
-              'modern-sidebar-item--active': currentRoute === child.route,
-              'text-gray-500 hover:text-gray-700 dark:text-gray-400': currentRoute !== child.route
+              'modern-sidebar-item--active': routeName === child.route,
+              'text-gray-500 hover:text-gray-700 dark:text-gray-400': routeName !== child.route
             }
           ]"
         >
-          <div class="w-3 h-3 rounded-full bg-gray-300 dark:bg-gray-600" :class="{ 'bg-primary-500': currentRoute === child.route }"></div>
+          <div class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600 shrink-0" :class="{ '!bg-orange-500': routeName === child.route }"></div>
           <span>{{ child.name }}</span>
         </div>
       </div>
@@ -71,6 +71,10 @@ const props = defineProps({
   currentRoute: {
     type: String,
     default: ''
+  },
+  collapsed: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -233,9 +237,18 @@ const getChildIcon = (iconName) => {
 }
 
 // Check if any child is active to keep parent expanded
+const routeName = computed(() => props.currentRoute || currentRoute.value || '')
+
 const hasActiveChild = computed(() => {
   if (!props.item.children) return false
-  return props.item.children.some(child => currentRoute.value === child.route)
+  return props.item.children.some(child => routeName.value === child.route)
+})
+
+const active = computed(() => {
+  if (props.item.route) {
+    return routeName.value === props.item.route
+  }
+  return hasActiveChild.value
 })
 
 

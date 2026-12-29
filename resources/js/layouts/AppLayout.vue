@@ -1,6 +1,134 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200" :dir="direction">
-    <!-- Sidebar -->
+  <!-- Desktop ≥992px: teal chrome + embedded glass stage -->
+  <div
+    v-if="isDesktopShell"
+    class="app-shell-desktop print:hidden"
+    :dir="direction"
+  >
+    <div class="app-shell-desktop__frame">
+      <aside
+        class="app-shell-desktop__sidebar"
+        :class="{ 'app-shell-desktop__sidebar--collapsed': sidebarCollapsed }"
+      >
+        <div class="app-shell-desktop__sidebar-brand">
+          <img
+            v-if="company?.logo_url"
+            :src="company.logo_url"
+            :alt="company.company_name || 'Logo'"
+          />
+          <div v-else class="brand-mark">
+            {{ (company?.company_name || 'P').charAt(0) }}
+          </div>
+          <span class="sidebar-brand-text">{{ company?.company_name || 'POS' }}</span>
+        </div>
+
+        <nav class="app-shell-desktop__nav">
+          <SidebarItem
+            v-for="item in navigation"
+            :key="item.name"
+            :item="item"
+            :current-route="currentRoute"
+            :collapsed="sidebarCollapsed"
+            @navigate="handleNavigation"
+          />
+        </nav>
+
+        <div class="app-shell-desktop__sidebar-footer">
+          <button
+            type="button"
+            class="app-shell-desktop__collapse-btn"
+            :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+            :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+            @click="toggleSidebarCollapsed"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
+              <path d="M9 3v18" />
+              <path d="M14 9l3 3-3 3" v-if="sidebarCollapsed" />
+              <path d="M13 9l-3 3 3 3" v-else />
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <div class="app-shell-desktop__main">
+        <header class="app-shell-desktop__header">
+          <h1 class="app-shell-desktop__header-title">
+            {{ company?.company_name || 'POS System' }}
+          </h1>
+          <div class="app-shell-desktop__header-actions">
+            <button
+              type="button"
+              class="app-shell-desktop__icon-btn"
+              title="Notifications"
+              aria-label="Notifications"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M10 20a2 2 0 0 0 4 0" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              class="app-shell-desktop__icon-btn"
+              title="Toggle theme"
+              @click="toggleTheme"
+            >
+              <ModernIcon :name="isDark ? 'moon' : 'sun'" size="sm" variant="simple" />
+            </button>
+            <div class="relative">
+              <button
+                type="button"
+                class="app-shell-desktop__icon-btn !w-9 !h-9 !p-0 overflow-hidden"
+                @click="userMenuOpen = !userMenuOpen"
+              >
+                <img
+                  class="h-9 w-9 rounded-squircle-btn object-cover"
+                  src="https://ui-avatars.com/api/?name=User&background=f97316&color=fff"
+                  alt=""
+                />
+              </button>
+              <div
+                v-if="userMenuOpen"
+                class="app-shell-desktop__user-menu"
+                @mouseleave="userMenuOpen = false"
+              >
+                <div class="px-3 py-2 text-sm border-b border-gray-200/40 dark:border-gray-600/40 mb-1">
+                  <div class="font-medium">{{ $page.props.auth?.user?.name || 'User' }}</div>
+                  <div class="text-xs opacity-70">{{ $page.props.auth?.user?.role || 'Role' }}</div>
+                </div>
+                <Link :href="route('settings')">Settings</Link>
+                <button type="button" @click="logout">Sign out</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-shell-desktop__stage-wrap">
+          <div class="app-shell-desktop__stage">
+            <main class="app-shell-desktop__stage-scroll text-gray-900 dark:text-gray-100">
+              <slot />
+            </main>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <SessionWarning
+      :show="showSessionWarning"
+      :time-remaining="sessionTimeRemaining"
+      :message="sessionWarningMessage"
+      @dismiss="dismissSessionWarning"
+      @extend="handleSessionExtended"
+    />
+  </div>
+
+  <!-- Mobile & tablet <992px: original drawer + header (unchanged behaviour) -->
+  <div
+    v-else
+    class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200"
+    :dir="direction"
+  >
     <div
       class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out flex flex-col print:hidden"
       :class="{
@@ -10,20 +138,18 @@
     >
       <div class="flex items-center justify-between h-16 px-4 bg-primary-600 shrink-0">
         <div class="flex items-center space-x-3">
-          <img v-if="company?.logo_url" 
-               :src="company.logo_url" 
-               :alt="company.company_name || 'Company Logo'"
-               class="w-8 h-8 object-cover rounded-lg"
+          <img
+            v-if="company?.logo_url"
+            :src="company.logo_url"
+            :alt="company.company_name || 'Company Logo'"
+            class="w-8 h-8 object-cover rounded-lg"
           />
           <div v-else class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
             <span class="text-white font-bold text-sm">{{ (company?.company_name || 'P').charAt(0) }}</span>
           </div>
-          <h1 class="text-xl font-bold text-white">{{ company?.company_name || 'POS System' }}</h1>
+          <h1 class="text-xl font-bold text-white truncate">{{ company?.company_name || 'POS System' }}</h1>
         </div>
-        
-        <!-- Close button -->
         <button
-          v-if="!isDesktop"
           @click="closeSidebar"
           class="text-white hover:text-gray-200 transition-colors duration-200 p-1 z-50"
           aria-label="Close sidebar"
@@ -31,11 +157,11 @@
           <ModernIcon name="x" size="md" class="text-white" />
         </button>
       </div>
-      
+
       <nav class="mt-5 px-2 space-y-1 flex-1 overflow-y-auto">
         <SidebarItem
           v-for="item in navigation"
-          :key="item.name"
+          :key="`m-${item.name}`"
           :item="item"
           :current-route="currentRoute"
           @navigate="handleNavigation"
@@ -43,102 +169,45 @@
       </nav>
     </div>
 
-    <!-- Mobile sidebar overlay -->
     <div
-      v-if="!isDesktop && sidebarOpen"
-      class="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
+      v-if="sidebarOpen"
+      class="fixed inset-0 z-40 bg-black bg-opacity-50"
       @click="closeSidebar"
     ></div>
 
-    <!-- Main content -->
-    <div class="flex-1 transition-all duration-300" :class="{ 'lg:ml-64': sidebarOpen && isDesktop }">
-      <!-- Top navigation -->
-      <header class="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 print:hidden">
+    <div class="flex-1 transition-all duration-300">
+      <header class="app-layout-mobile__header sticky top-0 z-30 border-b border-gray-200 dark:border-gray-700">
         <div class="flex items-center justify-between h-16 px-4">
-          <div class="flex items-center">
-            <!-- Modern Menu toggle button -->
-            <button
-              @click="sidebarOpen = !sidebarOpen"
-              class="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700 transition-all duration-200"
-            >
-              <ModernIcon 
-                :name="(!isDesktop && sidebarOpen) ? 'x' : 'menu'"
-                size="md"
-                variant="simple"
-              />
-            </button>
-          </div>
-
-          <div class="flex items-center space-x-4">
-            <!-- Modern Theme toggle -->
-            <button
-              @click="toggleTheme"
-              class="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700 transition-all duration-200"
-              title="Toggle Theme"
-            >
-              <ModernIcon 
-                :name="isDark ? 'moon' : 'sun'"
-                size="md"
-                variant="simple"
-              />
-            </button>
-
-            <!-- RTL toggle -->
-            <button
-              @click="toggleDirection"
-              class="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
-              title="Toggle RTL"
-            >
-              <span class="text-sm font-medium">RTL</span>
-            </button>
-
-            <!-- User menu -->
-            <div class="relative">
-              <button
-                @click="userMenuOpen = !userMenuOpen"
-                class="flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-              >
-                <img class="h-8 w-8 rounded-full" src="https://ui-avatars.com/api/?name=User&background=4f46e5&color=fff" alt="User avatar" />
-              </button>
-              
-              <div
-                v-if="userMenuOpen"
-                @click="userMenuOpen = false"
-                class="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5"
-              >
-                <div class="py-1">
-                  <div class="px-4 py-2 text-sm text-gray-700 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
-                    <div class="font-medium">{{ $page.props.auth?.user?.name || 'User' }}</div>
-                    <div class="text-xs text-gray-500">{{ $page.props.auth?.user?.role || 'Role' }}</div>
-                  </div>
-                  <Link 
-                    :href="route('settings')" 
-                    class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    Settings
-                  </Link>
-                  <button
-                    @click="logout"
-                    class="block w-full text-left px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    Sign out
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
+          <button
+            @click="sidebarOpen = !sidebarOpen"
+            class="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+          >
+            <ModernIcon
+              :name="sidebarOpen ? 'x' : 'menu'"
+              size="md"
+              variant="simple"
+            />
+          </button>
+          <span class="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate max-w-[50%]">
+            {{ company?.company_name || 'POS' }}
+          </span>
+          <button
+            type="button"
+            class="p-2 rounded-squircle-btn text-gray-600 dark:text-gray-300"
+            @click="toggleTheme"
+          >
+            <ModernIcon :name="isDark ? 'moon' : 'sun'" size="md" variant="simple" />
+          </button>
         </div>
       </header>
 
-      <!-- Page content -->
-      <main class="py-4 lg:py-6">
-        <div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8">
+      <main class="py-4 pb-24">
+        <div class="max-w-7xl mx-auto px-2 sm:px-4">
           <slot />
         </div>
       </main>
     </div>
 
-    <!-- Session Warning Component -->
     <SessionWarning
       :show="showSessionWarning"
       :time-remaining="sessionTimeRemaining"
@@ -150,7 +219,7 @@
 </template>
 
 <script>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import SidebarItem from '../components/SidebarItem.vue'
 import SessionWarning from '../components/SessionWarning.vue'
@@ -159,6 +228,8 @@ import { useCompanyStore } from '../stores/company.js'
 import { setGlobalCurrency } from '../utils/currency.js'
 import { useTheme } from '../stores/theme.js'
 import { useSessionManagement } from '../composables/useSessionManagement.js'
+
+const SHELL_BREAKPOINT = 992
 
 export default {
   name: 'AppLayout',
@@ -171,32 +242,28 @@ export default {
   setup() {
     const { company, loadCompany } = useCompanyStore()
     const { isDark, toggleTheme, initializeTheme } = useTheme()
-    const { 
-      sessionData, 
-      showWarning, 
-      timeRemaining, 
-      formatTimeRemaining, 
+    const {
+      showWarning,
+      timeRemaining,
+      formatTimeRemaining,
       dismissWarning,
       extendSession
     } = useSessionManagement()
-    
-    const sidebarOpen = ref(false) // Will be set based on screen size
+
+    const sidebarOpen = ref(false)
+    const sidebarCollapsed = ref(false)
     const userMenuOpen = ref(false)
-    const isDesktop = ref(true) // Default to true, will be updated in onMounted
-    
-    // Session warning state
+    const isDesktopShell = ref(false)
+
     const showSessionWarning = computed(() => showWarning.value)
     const sessionTimeRemaining = computed(() => timeRemaining.value)
-    const sessionWarningMessage = computed(() => 
+    const sessionWarningMessage = computed(() =>
       `Your session will expire in ${formatTimeRemaining.value}. Click to extend.`
     )
-    
-    // Get current route from Inertia
+
     const currentRoute = computed(() => {
       if (typeof window !== 'undefined' && window.location) {
         const path = window.location.pathname
-        
-        // Map paths to route names
         if (path === '/' || path === '/dashboard') return 'dashboard'
         if (path === '/pos') return 'pos'
         if (path === '/products' || path === '/products/') return 'products.index'
@@ -231,18 +298,16 @@ export default {
         if (path === '/settings') return 'settings'
         if (path === '/payments') return 'payments.index'
       }
-      return 'dashboard' // fallback
+      return 'dashboard'
     })
-    
-    // Direction management (keep separate from theme store)
+
     const direction = ref('ltr')
-    
+
     const navigation = [
       { name: 'Dashboard', route: 'dashboard', icon: 'home' },
-      // { name: 'Generate Sale', route: 'pos', icon: 'calculator' },
       { name: 'Add Sale', route: 'sales.create', icon: 'plus-circle' },
-      { 
-        name: 'Products', 
+      {
+        name: 'Products',
         icon: 'cube',
         children: [
           { name: 'Product List', route: 'products.index', icon: 'list' },
@@ -251,8 +316,8 @@ export default {
           { name: 'Units', route: 'units.index', icon: 'scale' }
         ]
       },
-      { 
-        name: 'People', 
+      {
+        name: 'People',
         icon: 'users',
         children: [
           { name: 'Add Customer', route: 'customers.create', icon: 'user-plus' },
@@ -274,8 +339,8 @@ export default {
       { name: 'Sale History', route: 'sales.index', icon: 'arrow-uturn-left' },
       { name: 'Payments', route: 'payments.index', icon: 'credit-card' },
       { name: 'Registers', route: 'registers.index', icon: 'cash' },
-      { 
-        name: 'Reports', 
+      {
+        name: 'Reports',
         icon: 'chart-bar',
         children: [
           { name: 'Sales Report', route: 'reports.sales', icon: 'trending-up' },
@@ -292,86 +357,80 @@ export default {
       },
       { name: 'Settings', route: 'settings', icon: 'cog' }
     ]
-    
+
     const toggleDirection = () => {
       direction.value = direction.value === 'ltr' ? 'rtl' : 'ltr'
       document.documentElement.setAttribute('dir', direction.value)
       localStorage.setItem('direction', direction.value)
     }
-    
+
+    const toggleSidebarCollapsed = () => {
+      sidebarCollapsed.value = !sidebarCollapsed.value
+      localStorage.setItem('sidebarCollapsed', sidebarCollapsed.value ? '1' : '0')
+    }
+
     const handleResize = () => {
-      const wasDesktop = isDesktop.value
-      isDesktop.value = window.innerWidth >= 1024
-      
-      // On mobile, close sidebar by default
-      if (!isDesktop.value && wasDesktop) {
+      const wasDesktop = isDesktopShell.value
+      isDesktopShell.value = window.innerWidth >= SHELL_BREAKPOINT
+      if (!isDesktopShell.value && wasDesktop) {
         sidebarOpen.value = false
       }
-      // On desktop, open sidebar by default
-      else if (isDesktop.value && !wasDesktop) {
-        sidebarOpen.value = true
-      }
     }
-    
+
     onMounted(async () => {
-      // Set initial desktop state
-      isDesktop.value = window.innerWidth >= 1024
-      
-      // Set initial sidebar state based on screen size
-      sidebarOpen.value = isDesktop.value
-      
-      // Initialize theme using global theme store
+      isDesktopShell.value = window.innerWidth >= SHELL_BREAKPOINT
+      sidebarOpen.value = false
+      const savedCollapsed = localStorage.getItem('sidebarCollapsed')
+      if (savedCollapsed === '1') sidebarCollapsed.value = true
+
       initializeTheme()
-      
-      // Load direction preference
+
       const savedDirection = localStorage.getItem('direction')
       if (savedDirection) {
         direction.value = savedDirection
         document.documentElement.setAttribute('dir', direction.value)
       }
-      
-      // Load company settings
+
       await loadCompany()
-      
-      // Set global currency after company settings are loaded
+
       if (company.value?.currency) {
         setGlobalCurrency(company.value.currency)
       } else {
-        setGlobalCurrency('PKR') // Default to PKR
+        setGlobalCurrency('PKR')
       }
-      
+
       window.addEventListener('resize', handleResize)
     })
-    
+
+    onUnmounted(() => {
+      window.removeEventListener('resize', handleResize)
+    })
+
     const logout = () => {
       router.post(route('logout'))
     }
-    
+
     const closeSidebar = () => {
-      console.log('Closing sidebar...')
       sidebarOpen.value = false
     }
-    
+
     const handleNavigation = () => {
-      // Close mobile sidebar when navigating
-      if (!isDesktop.value) {
+      if (!isDesktopShell.value) {
         closeSidebar()
       }
     }
-    
+
     const dismissSessionWarning = () => {
       dismissWarning()
     }
-    
-    const handleSessionExtended = () => {
-      // Session was extended successfully
-      console.log('Session extended from AppLayout')
-    }
-    
+
+    const handleSessionExtended = () => {}
+
     return {
       sidebarOpen,
+      sidebarCollapsed,
       userMenuOpen,
-      isDesktop,
+      isDesktopShell,
       currentRoute,
       isDark,
       direction,
@@ -379,10 +438,10 @@ export default {
       company,
       toggleTheme,
       toggleDirection,
+      toggleSidebarCollapsed,
       logout,
       closeSidebar,
       handleNavigation,
-      // Session management
       showSessionWarning,
       sessionTimeRemaining,
       sessionWarningMessage,

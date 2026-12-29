@@ -1,5 +1,6 @@
 /* Import Modern UI System */
 @import './modern-ui.css';
+@import './liquid-glass.css';
 
 @tailwind base;
 @tailwind components;
@@ -222,7 +223,7 @@
 
 @layer components {
   .theme-card {
-    border-radius: 1.4rem;
+    border-radius: var(--squircle-card, 18px);
     padding: 1.25rem;
     background: var(--theme-surface);
     border: 1px solid var(--theme-border);

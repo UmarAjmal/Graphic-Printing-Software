@@ -64,10 +64,22 @@ export default {
                     800: '#92400e',
                     900: '#78350f',
                 },
+                chrome: {
+                    teal: '#215E61',
+                    surface: '#1C404A',
+                },
             },
             borderRadius: {
-                '2xl': '1rem', // For cards
-                'lg': '0.5rem', // For inputs and buttons
+                'squircle-card': '18px',
+                'squircle-btn': '12px',
+                'squircle-input': '12px',
+                'squircle-menu': '14px',
+                'squircle-modal': '22px',
+                '2xl': '1rem',
+                'lg': '0.5rem',
+            },
+            screens: {
+                'shell': '992px',
             },
             boxShadow: {
                 'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',

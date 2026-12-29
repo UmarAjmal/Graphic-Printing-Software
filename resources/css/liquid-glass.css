@@ -1,0 +1,402 @@
+/* ============================================================================
+   Liquid Glass + Squircle design system (desktop chrome ≥992px)
+   ============================================================================ */
+
+:root {
+  --lg-chrome: #215e61;
+  --lg-surface: #1c404a;
+  --lg-surface-elevated: rgba(32, 58, 66, 0.92);
+  --lg-orange: #f97316;
+  --lg-orange-soft: rgba(249, 115, 22, 0.18);
+  --lg-glass-bg: rgba(255, 255, 255, 0.94);
+  --lg-glass-bg-dark: rgba(15, 23, 42, 0.72);
+  --lg-glass-border: rgba(255, 255, 255, 0.45);
+  --lg-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 24px 48px -28px rgba(0, 0, 0, 0.35);
+  --squircle-card: 18px;
+  --squircle-btn: 12px;
+  --squircle-input: 12px;
+  --squircle-menu: 14px;
+  --squircle-modal: 22px;
+  --squircle-nav: 12px;
+}
+
+/* ---- Desktop app shell ---- */
+.app-shell-desktop {
+  min-height: 100vh;
+  background: var(--lg-chrome);
+  color: #e8f4f5;
+}
+
+.app-shell-desktop__frame {
+  display: flex;
+  min-height: 100vh;
+  padding: 14px 14px 14px 12px;
+  gap: 0;
+}
+
+.app-shell-desktop__sidebar {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 15.5rem;
+  background: var(--lg-surface);
+  border-radius: var(--squircle-nav);
+  transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.app-shell-desktop__sidebar--collapsed {
+  width: 4.25rem;
+}
+
+.app-shell-desktop__sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 1rem 0.85rem 0.75rem;
+  min-height: 3.5rem;
+}
+
+.app-shell-desktop__sidebar-brand img,
+.app-shell-desktop__sidebar-brand .brand-mark {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--squircle-btn);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.app-shell-desktop__sidebar-brand .brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+.app-shell-desktop__sidebar-brand span {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #f0fafb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-shell-desktop__sidebar--collapsed .sidebar-brand-text {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+.app-shell-desktop__nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.35rem 0.5rem 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.app-shell-desktop__nav:hover {
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.app-shell-desktop__nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.app-shell-desktop__nav::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 99px;
+}
+
+.app-shell-desktop__nav:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.app-shell-desktop__sidebar-footer {
+  padding: 0.5rem;
+  border-top: none;
+}
+
+.app-shell-desktop__collapse-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.55rem;
+  border: none;
+  border-radius: var(--squircle-nav);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(232, 244, 245, 0.85);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.app-shell-desktop__collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.app-shell-desktop__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-left: 10px;
+}
+
+.app-shell-desktop__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: 0 0.25rem 0.65rem 0.35rem;
+  background: transparent;
+  border: none;
+}
+
+.app-shell-desktop__header-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f4feff;
+  margin: 0;
+}
+
+.app-shell-desktop__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.app-shell-desktop__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: var(--squircle-btn);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8f4f5;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.app-shell-desktop__icon-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.app-shell-desktop__stage-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 2px 2px 0;
+}
+
+.app-shell-desktop__stage {
+  height: 100%;
+  min-height: calc(100vh - 5.5rem);
+  border-radius: var(--squircle-card);
+  background: var(--lg-glass-bg);
+  border: 1px solid var(--lg-glass-border);
+  box-shadow: var(--lg-glass-edge);
+  backdrop-filter: blur(20px) saturate(1.15);
+  -webkit-backdrop-filter: blur(20px) saturate(1.15);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dark .app-shell-desktop__stage {
+  background: var(--lg-glass-bg-dark);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.app-shell-desktop__stage-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem 1.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.app-shell-desktop__stage-scroll:hover {
+  scrollbar-color: rgba(28, 64, 74, 0.2) transparent;
+}
+
+.app-shell-desktop__stage-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.app-shell-desktop__stage-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 99px;
+}
+
+.app-shell-desktop__stage-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(28, 64, 74, 0.22);
+}
+
+.dark .app-shell-desktop__stage-scroll:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Sidebar nav items — glass chrome */
+.app-shell-desktop .modern-sidebar-item {
+  color: rgba(232, 244, 245, 0.82);
+  border-radius: var(--squircle-nav);
+  padding: 0.5rem 0.65rem;
+  border-left: none;
+  margin-bottom: 3px;
+}
+
+.app-shell-desktop .modern-sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.app-shell-desktop .modern-sidebar-item--active {
+  background: var(--lg-orange-soft);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.35);
+}
+
+.app-shell-desktop .modern-sidebar-item--active .modern-sidebar-item__icon {
+  color: var(--lg-orange);
+}
+
+.app-shell-desktop .modern-sidebar-item__icon {
+  color: rgba(232, 244, 245, 0.65);
+}
+
+.app-shell-desktop .modern-sidebar-item span {
+  color: inherit;
+}
+
+.app-shell-desktop__sidebar--collapsed .modern-sidebar-item span,
+.app-shell-desktop__sidebar--collapsed .modern-sidebar-item .modern-icon:last-child {
+  display: none;
+}
+
+.app-shell-desktop__sidebar--collapsed .modern-sidebar-item {
+  justify-content: center;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+.app-shell-desktop .modern-sidebar-item .ml-6 {
+  margin-left: 0.75rem;
+}
+
+.app-shell-desktop__user-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 12rem;
+  padding: 0.35rem;
+  border-radius: var(--squircle-menu);
+  background: var(--lg-glass-bg);
+  border: 1px solid rgba(28, 64, 74, 0.12);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.25);
+  z-index: 60;
+}
+
+.dark .app-shell-desktop__user-menu {
+  background: #1e293b;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.app-shell-desktop__user-menu a,
+.app-shell-desktop__user-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-radius: calc(var(--squircle-menu) - 4px);
+  font-size: 0.875rem;
+  color: #1c404a;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.dark .app-shell-desktop__user-menu a,
+.dark .app-shell-desktop__user-menu button {
+  color: #e2e8f0;
+}
+
+.app-shell-desktop__user-menu a:hover,
+.app-shell-desktop__user-menu button:hover {
+  background: rgba(28, 64, 74, 0.08);
+}
+
+/* ---- Global squircle components (all breakpoints) ---- */
+.ui-squircle-card {
+  border-radius: var(--squircle-card) !important;
+  height: 100%;
+}
+
+.ui-squircle-card.h-auto {
+  height: auto;
+}
+
+.grid-equal-cards {
+  display: grid;
+  align-items: stretch;
+}
+
+.grid-equal-cards > .ui-squircle-card,
+.grid-equal-cards > [class*='theme-card'] {
+  height: 100%;
+}
+
+.ui-squircle-modal {
+  border-radius: var(--squircle-modal) !important;
+}
+
+.ui-squircle-modal-footer {
+  border-bottom-left-radius: var(--squircle-modal);
+  border-bottom-right-radius: var(--squircle-modal);
+}
+
+@layer components {
+  .btn,
+  button.rounded-lg,
+  .primary-soft-btn,
+  .ghost-btn {
+    border-radius: var(--squircle-btn);
+  }
+
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea,
+  .theme-input {
+    border-radius: var(--squircle-input) !important;
+  }
+
+  .input-group input:first-child,
+  .input-group select:first-child {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+
+  .input-group input:last-child,
+  .input-group .input-group-append {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+  }
+}
+
+/* Mobile: floating top bar (structure unchanged) */
+.app-layout-mobile__header {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.dark .app-layout-mobile__header {
+  background: #1f2937;
+}
