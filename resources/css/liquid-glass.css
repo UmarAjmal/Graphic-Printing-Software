@@ -171,24 +171,36 @@ html.lg-shell-locked body {
 
 .app-shell-desktop__sidebar-footer {
   flex-shrink: 0;
-  padding: 0.45rem;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 0.35rem 0.75rem 0.65rem;
+}
+
+.app-shell-desktop__sidebar--collapsed .app-shell-desktop__sidebar-footer {
+  justify-content: flex-start;
+  padding-left: 0.65rem;
 }
 
 .app-shell-desktop__collapse-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  padding: 0.5rem;
+  width: auto;
+  padding: 0.25rem;
+  margin: 0;
   border: none;
-  border-radius: var(--squircle-nav);
-  background: rgba(255, 255, 255, 0.06);
-  color: rgba(232, 244, 245, 0.9);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #ffffff;
   cursor: pointer;
+  opacity: 0.9;
 }
 
 .app-shell-desktop__collapse-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: transparent;
+  opacity: 1;
 }
 
 .app-shell-desktop__stage-wrap {
