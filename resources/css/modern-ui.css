@@ -295,16 +295,16 @@
 .modern-sidebar-item__icon {
   width: 16px;
   height: 16px;
-  color: var(--color-gray-500);
+  color: #ffffff;
   transition: color var(--transition-fast);
 }
 
 .modern-sidebar-item--active .modern-sidebar-item__icon {
-  color: var(--color-primary);
+  color: #f97316;
 }
 
 .modern-sidebar-item:hover .modern-sidebar-item__icon {
-  color: var(--color-gray-700);
+  color: #ffffff;
 }
 
 /* ============================================================================
@@ -368,15 +368,15 @@
 }
 
 .dark .modern-sidebar-item__icon {
-  color: var(--color-gray-500);
+  color: #ffffff;
 }
 
 .dark .modern-sidebar-item--active .modern-sidebar-item__icon {
-  color: var(--color-primary);
+  color: #f97316;
 }
 
 .dark .modern-sidebar-item:hover .modern-sidebar-item__icon {
-  color: var(--color-gray-600);
+  color: #ffffff;
 }
 
 /* Dark mode icon containers */
