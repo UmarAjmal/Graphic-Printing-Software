@@ -5,21 +5,80 @@
     class="app-shell-desktop print:hidden"
     :dir="direction"
   >
-    <div class="app-shell-desktop__frame">
+    <header class="app-shell-desktop__topbar">
+      <div class="app-shell-desktop__brand">
+        <img
+          v-if="company?.logo_url"
+          :src="company.logo_url"
+          :alt="company.company_name || 'Logo'"
+        />
+        <div v-else class="brand-mark">
+          {{ (company?.company_name || 'P').charAt(0) }}
+        </div>
+        <h1>{{ company?.company_name || 'POS System' }}</h1>
+      </div>
+      <div class="app-shell-desktop__header-actions">
+        <button
+          type="button"
+          class="app-shell-desktop__icon-btn"
+          title="Notifications"
+          aria-label="Notifications"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 20a2 2 0 0 0 4 0" stroke-linecap="round" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="app-shell-desktop__icon-btn"
+          title="Toggle theme"
+          @click="toggleTheme"
+        >
+          <ModernIcon :name="isDark ? 'moon' : 'sun'" size="sm" variant="simple" />
+        </button>
+        <div class="relative">
+          <button
+            type="button"
+            class="app-shell-desktop__icon-btn !w-9 !h-9 !p-0 overflow-hidden"
+            @click="userMenuOpen = !userMenuOpen"
+          >
+            <img
+              class="h-9 w-9 rounded-squircle-btn object-cover"
+              src="https://ui-avatars.com/api/?name=User&background=f97316&color=fff"
+              alt=""
+            />
+          </button>
+          <div
+            v-if="userMenuOpen"
+            class="app-shell-desktop__user-menu"
+            @mouseleave="userMenuOpen = false"
+          >
+            <div class="px-3 py-2 text-sm mb-1 opacity-90">
+              <div class="font-medium">{{ $page.props.auth?.user?.name || 'User' }}</div>
+              <div class="text-xs opacity-70">{{ $page.props.auth?.user?.role || 'Role' }}</div>
+            </div>
+            <Link :href="route('settings')">Settings</Link>
+            <button type="button" @click="logout">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="app-shell-desktop__body">
       <aside
         class="app-shell-desktop__sidebar"
         :class="{ 'app-shell-desktop__sidebar--collapsed': sidebarCollapsed }"
       >
-        <div class="app-shell-desktop__sidebar-brand">
+        <div class="app-shell-desktop__sidebar-icon">
           <img
             v-if="company?.logo_url"
             :src="company.logo_url"
-            :alt="company.company_name || 'Logo'"
+            alt=""
           />
           <div v-else class="brand-mark">
             {{ (company?.company_name || 'P').charAt(0) }}
           </div>
-          <span class="sidebar-brand-text">{{ company?.company_name || 'POS' }}</span>
         </div>
 
         <nav class="app-shell-desktop__nav">
@@ -38,78 +97,23 @@
             type="button"
             class="app-shell-desktop__collapse-btn"
             :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-            :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
             @click="toggleSidebarCollapsed"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
               <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
               <path d="M9 3v18" />
-              <path d="M14 9l3 3-3 3" v-if="sidebarCollapsed" />
-              <path d="M13 9l-3 3 3 3" v-else />
+              <path v-if="sidebarCollapsed" d="M14 9l3 3-3 3" stroke-linecap="round" stroke-linejoin="round" />
+              <path v-else d="M13 9l-3 3 3 3" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
         </div>
       </aside>
 
-      <div class="app-shell-desktop__main">
-        <header class="app-shell-desktop__header">
-          <h1 class="app-shell-desktop__header-title">
-            {{ company?.company_name || 'POS System' }}
-          </h1>
-          <div class="app-shell-desktop__header-actions">
-            <button
-              type="button"
-              class="app-shell-desktop__icon-btn"
-              title="Notifications"
-              aria-label="Notifications"
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="M10 20a2 2 0 0 0 4 0" stroke-linecap="round" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="app-shell-desktop__icon-btn"
-              title="Toggle theme"
-              @click="toggleTheme"
-            >
-              <ModernIcon :name="isDark ? 'moon' : 'sun'" size="sm" variant="simple" />
-            </button>
-            <div class="relative">
-              <button
-                type="button"
-                class="app-shell-desktop__icon-btn !w-9 !h-9 !p-0 overflow-hidden"
-                @click="userMenuOpen = !userMenuOpen"
-              >
-                <img
-                  class="h-9 w-9 rounded-squircle-btn object-cover"
-                  src="https://ui-avatars.com/api/?name=User&background=f97316&color=fff"
-                  alt=""
-                />
-              </button>
-              <div
-                v-if="userMenuOpen"
-                class="app-shell-desktop__user-menu"
-                @mouseleave="userMenuOpen = false"
-              >
-                <div class="px-3 py-2 text-sm border-b border-gray-200/40 dark:border-gray-600/40 mb-1">
-                  <div class="font-medium">{{ $page.props.auth?.user?.name || 'User' }}</div>
-                  <div class="text-xs opacity-70">{{ $page.props.auth?.user?.role || 'Role' }}</div>
-                </div>
-                <Link :href="route('settings')">Settings</Link>
-                <button type="button" @click="logout">Sign out</button>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        <div class="app-shell-desktop__stage-wrap">
-          <div class="app-shell-desktop__stage">
-            <main class="app-shell-desktop__stage-scroll text-gray-900 dark:text-gray-100">
-              <slot />
-            </main>
-          </div>
+      <div class="app-shell-desktop__stage-wrap">
+        <div class="app-shell-desktop__stage">
+          <main class="app-shell-desktop__stage-scroll">
+            <slot />
+          </main>
         </div>
       </div>
     </div>
@@ -126,39 +130,27 @@
   <!-- Mobile & tablet <992px: original drawer + header (unchanged behaviour) -->
   <div
     v-else
-    class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-200"
+    class="app-layout-mobile transition-colors duration-200"
     :dir="direction"
   >
     <div
-      class="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 shadow-lg transform transition-transform duration-300 ease-in-out flex flex-col print:hidden"
+      class="app-layout-mobile__drawer fixed inset-y-0 left-0 z-50 w-64 shadow-lg transform transition-transform duration-300 ease-in-out flex flex-col print:hidden"
       :class="{
         '-translate-x-full': !sidebarOpen,
         'translate-x-0': sidebarOpen
       }"
     >
-      <div class="flex items-center justify-between h-16 px-4 bg-primary-600 shrink-0">
-        <div class="flex items-center space-x-3">
-          <img
-            v-if="company?.logo_url"
-            :src="company.logo_url"
-            :alt="company.company_name || 'Company Logo'"
-            class="w-8 h-8 object-cover rounded-lg"
-          />
-          <div v-else class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
-            <span class="text-white font-bold text-sm">{{ (company?.company_name || 'P').charAt(0) }}</span>
-          </div>
-          <h1 class="text-xl font-bold text-white truncate">{{ company?.company_name || 'POS System' }}</h1>
-        </div>
+      <div class="flex items-center justify-end h-14 px-3 shrink-0">
         <button
           @click="closeSidebar"
-          class="text-white hover:text-gray-200 transition-colors duration-200 p-1 z-50"
+          class="mobile-icon-btn"
           aria-label="Close sidebar"
         >
-          <ModernIcon name="x" size="md" class="text-white" />
+          <ModernIcon name="x" size="md" />
         </button>
       </div>
 
-      <nav class="mt-5 px-2 space-y-1 flex-1 overflow-y-auto">
+      <nav class="px-2 space-y-1 flex-1 overflow-y-auto pb-4">
         <SidebarItem
           v-for="item in navigation"
           :key="`m-${item.name}`"
@@ -176,11 +168,12 @@
     ></div>
 
     <div class="flex-1 transition-all duration-300">
-      <header class="app-layout-mobile__header sticky top-0 z-30 border-b border-gray-200 dark:border-gray-700">
-        <div class="flex items-center justify-between h-16 px-4">
+      <header class="app-layout-mobile__header">
+        <div class="flex items-center justify-between h-14 px-3 gap-2">
           <button
             @click="sidebarOpen = !sidebarOpen"
-            class="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 dark:text-gray-300 dark:hover:text-white dark:hover:bg-gray-700"
+            class="mobile-icon-btn shrink-0"
+            aria-label="Open menu"
           >
             <ModernIcon
               :name="sidebarOpen ? 'x' : 'menu'"
@@ -188,20 +181,29 @@
               variant="simple"
             />
           </button>
-          <span class="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate max-w-[50%]">
-            {{ company?.company_name || 'POS' }}
-          </span>
+          <div class="app-layout-mobile__brand">
+            <img
+              v-if="company?.logo_url"
+              :src="company.logo_url"
+              alt=""
+            />
+            <div v-else class="brand-mark">
+              {{ (company?.company_name || 'P').charAt(0) }}
+            </div>
+            <span>{{ company?.company_name || 'POS' }}</span>
+          </div>
           <button
             type="button"
-            class="p-2 rounded-squircle-btn text-gray-600 dark:text-gray-300"
+            class="mobile-icon-btn shrink-0"
             @click="toggleTheme"
+            aria-label="Toggle theme"
           >
             <ModernIcon :name="isDark ? 'moon' : 'sun'" size="md" variant="simple" />
           </button>
         </div>
       </header>
 
-      <main class="py-4 pb-24">
+      <main class="app-layout-mobile__main py-3">
         <div class="max-w-7xl mx-auto px-2 sm:px-4">
           <slot />
         </div>
@@ -219,7 +221,7 @@
 </template>
 
 <script>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import SidebarItem from '../components/SidebarItem.vue'
 import SessionWarning from '../components/SessionWarning.vue'
@@ -369,16 +371,25 @@ export default {
       localStorage.setItem('sidebarCollapsed', sidebarCollapsed.value ? '1' : '0')
     }
 
+    const syncShellScrollLock = () => {
+      if (typeof document === 'undefined') return
+      document.documentElement.classList.toggle('lg-shell-locked', isDesktopShell.value)
+    }
+
     const handleResize = () => {
       const wasDesktop = isDesktopShell.value
       isDesktopShell.value = window.innerWidth >= SHELL_BREAKPOINT
+      syncShellScrollLock()
       if (!isDesktopShell.value && wasDesktop) {
         sidebarOpen.value = false
       }
     }
 
+    watch(isDesktopShell, syncShellScrollLock)
+
     onMounted(async () => {
       isDesktopShell.value = window.innerWidth >= SHELL_BREAKPOINT
+      syncShellScrollLock()
       sidebarOpen.value = false
       const savedCollapsed = localStorage.getItem('sidebarCollapsed')
       if (savedCollapsed === '1') sidebarCollapsed.value = true
@@ -404,6 +415,7 @@ export default {
 
     onUnmounted(() => {
       window.removeEventListener('resize', handleResize)
+      document.documentElement.classList.remove('lg-shell-locked')
     })
 
     const logout = () => {

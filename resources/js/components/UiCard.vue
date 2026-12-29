@@ -1,6 +1,6 @@
 <template>
   <div
-    class="ui-squircle-card bg-white/95 dark:bg-gray-800/95 rounded-squircle-card shadow-soft border border-gray-200/80 dark:border-gray-700/80 backdrop-blur-sm transition-colors duration-150"
+    class="ui-squircle-card h-auto bg-white/95 dark:bg-slate-800/90 rounded-squircle-card shadow-soft border border-gray-200/70 dark:border-slate-600/40 backdrop-blur-sm transition-colors duration-150"
     :class="[paddingClasses, hoverClasses]"
   >
     <div v-if="$slots.header || title" class="border-b border-gray-200 dark:border-gray-700 pb-4 mb-4">

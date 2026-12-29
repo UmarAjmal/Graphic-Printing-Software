@@ -21,7 +21,7 @@
       </div>
     </div>
 
-    <div class="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div class="flex flex-col bg-gray-100 dark:bg-gray-900">
       
       <!-- Top Bar: Customer Selection -->
       <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 shadow-sm z-20">

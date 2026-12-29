@@ -56,7 +56,7 @@
     </div>
 
     <!-- Main Content -->
-    <div class="flex flex-col lg:flex-row min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div class="flex flex-col lg:flex-row bg-gray-50 dark:bg-gray-900">
       <!-- Products Panel (Right) -->
       <div class="order-2 lg:order-2 lg:w-1/2 p-4 flex-1 min-h-96">
         <!-- Search -->
@@ -96,7 +96,7 @@
         </div>
 
         <!-- Products Grid (Scrollable) -->
-        <div class="overflow-y-auto lg:max-h-[calc(100vh-200px)] max-h-none">
+        <div class="overflow-y-auto max-h-[min(70vh,520px)] lg:max-h-[min(58dvh,640px)]">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div
             v-for="product in filteredProducts"
@@ -144,7 +144,7 @@
       </div>
 
       <!-- Cart Panel (Left) -->
-      <div class="order-1 lg:order-1 lg:w-1/2 w-full bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col h-auto lg:h-screen">
+      <div class="order-1 lg:order-1 lg:w-1/2 w-full bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
         <!-- Cart Header -->
         <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
           <h2 class="text-lg font-semibold text-gray-900 dark:text-white">Cart ({{ cart.length }})</h2>
