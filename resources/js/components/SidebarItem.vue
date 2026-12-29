@@ -6,8 +6,7 @@
       :class="[
         'modern-sidebar-item group cursor-pointer',
         {
-          'modern-sidebar-item--active': active || isExpanded,
-          'hover:bg-gray-50 dark:hover:bg-gray-800/50': !active && !isExpanded
+          'modern-sidebar-item--active': active || isExpanded
         }
       ]"
     >
@@ -45,8 +44,7 @@
           :class="[
             'modern-sidebar-item cursor-pointer text-sm',
             {
-              'modern-sidebar-item--active': routeName === child.route,
-              'text-gray-500 hover:text-gray-700 dark:text-gray-400': routeName !== child.route
+              'modern-sidebar-item--active': routeName === child.route
             }
           ]"
         >
