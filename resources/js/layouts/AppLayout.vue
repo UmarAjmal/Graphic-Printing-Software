@@ -75,17 +75,6 @@
         @mouseenter="onSidebarEnter"
         @mouseleave="onSidebarLeave"
       >
-        <div class="app-shell-desktop__sidebar-icon">
-          <img
-            v-if="company?.logo_url"
-            :src="company.logo_url"
-            alt=""
-          />
-          <div v-else class="brand-mark">
-            {{ (company?.company_name || 'P').charAt(0) }}
-          </div>
-        </div>
-
         <nav class="app-shell-desktop__nav">
           <SidebarItem
             v-for="item in navigation"

@@ -137,33 +137,12 @@ html.lg-shell-locked body {
   width: 4rem;
 }
 
-.app-shell-desktop__sidebar-icon {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: flex-start;
-  padding: 0.65rem 0.75rem 0.25rem;
-}
-
-.app-shell-desktop__sidebar-icon img,
-.app-shell-desktop__sidebar-icon .brand-mark {
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--squircle-btn);
-  object-fit: cover;
-}
-
-.app-shell-desktop__sidebar--collapsed .app-shell-desktop__sidebar-icon {
-  justify-content: center;
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
-}
-
 .app-shell-desktop__nav {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 0.15rem 0.45rem 0.35rem;
+  padding: 0.55rem 0.45rem 0.35rem;
   scrollbar-width: none;
 }
 
