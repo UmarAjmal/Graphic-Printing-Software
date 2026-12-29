@@ -215,6 +215,7 @@
         
         <div class="company-name">{{ $settings->company_name ?? 'View Media Zone' }}</div>
         <div class="company-tagline">{{ $settings->tagline ?? 'We Deal All Kind of Media & Inks' }}</div>
+        <div style="font-size: 9px; margin-top: 2px;">Proprietor: Muhammad Zohaib Siddique</div>
         
         <!-- Contact and Bill Info Side by Side -->
         <div style="display: flex; justify-content: space-between; margin: 8px 0; font-size: 9px;">

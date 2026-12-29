@@ -177,6 +177,7 @@
         @endif
         
         <div class="company-details">
+            <div>Proprietor: Muhammad Zohaib Siddique</div>
             @if($settings && $settings->address)
                 <div>{{ $settings->address }}</div>
             @endif
