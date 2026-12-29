@@ -53,6 +53,8 @@ html.lg-shell-locked body {
   flex-direction: column;
   padding: 0;
   box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .app-shell-desktop__topbar {
@@ -195,6 +197,8 @@ html.lg-shell-locked body {
   box-shadow: none;
   color: #ffffff;
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
   opacity: 0.9;
 }
 
@@ -233,9 +237,17 @@ html.lg-shell-locked body {
   overflow-x: hidden;
   padding: 1.15rem 1.35rem 1.5rem;
   color: #0f172a;
+  cursor: auto;
+  -webkit-user-select: text;
+  user-select: text;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
+}
+
+.app-shell-desktop__stage-scroll ::selection {
+  background: rgba(249, 115, 22, 0.35);
+  color: inherit;
 }
 
 .dark .app-shell-desktop__stage-scroll {
@@ -299,6 +311,9 @@ html.lg-shell-locked body {
   padding: 0.48rem 0.6rem;
   border: none;
   margin-bottom: 2px;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .app-shell-desktop .modern-sidebar-item:hover {
@@ -469,6 +484,46 @@ html.lg-shell-locked body {
   flex: 1;
   padding: 0.65rem 0.5rem 5.5rem;
   background: #1c404a;
+  cursor: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.app-layout-mobile__main ::selection {
+  background: rgba(249, 115, 22, 0.35);
+  color: inherit;
+}
+
+.app-layout-mobile__header,
+.app-layout-mobile__drawer {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Content: text select + I-beam; controls keep pointer */
+.app-shell-desktop__stage-scroll input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='reset']),
+.app-shell-desktop__stage-scroll textarea,
+.app-layout-mobile__main input:not([type='checkbox']):not([type='radio']):not([type='button']):not([type='submit']):not([type='reset']),
+.app-layout-mobile__main textarea {
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.app-shell-desktop__stage-scroll select,
+.app-layout-mobile__main select {
+  cursor: pointer;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.app-shell-desktop__stage-scroll button:not(:disabled),
+.app-shell-desktop__stage-scroll a[href],
+.app-layout-mobile__main button:not(:disabled),
+.app-layout-mobile__main a[href],
+.app-shell-desktop__icon-btn,
+.app-layout-mobile__header .mobile-icon-btn {
+  cursor: pointer;
 }
 
 /* ---- Global squircle + theme buttons (all pages) ---- */
