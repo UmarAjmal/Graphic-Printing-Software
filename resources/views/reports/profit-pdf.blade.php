@@ -169,7 +169,15 @@
         <h2>Profit Summary</h2>
         <div class="summary-grid">
             <div class="summary-item">
-                <span class="summary-label">Total Sales:</span>
+                <span class="summary-label">Gross Sales:</span>
+                <span class="summary-value positive">Rs {{ number_format($summary['gross_sales'] ?? $summary['total_sales'] ?? 0, 0) }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Sales Returns:</span>
+                <span class="summary-value negative">Rs {{ number_format($summary['total_returns'] ?? 0, 0) }}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Net Sales:</span>
                 <span class="summary-value positive">Rs {{ number_format($summary['total_sales'] ?? 0, 0) }}</span>
             </div>
             <div class="summary-item">

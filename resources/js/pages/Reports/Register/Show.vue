@@ -56,6 +56,10 @@
                         <span class="text-xl font-bold text-blue-600">{{ formatCurrency(summary.total_sales) }}</span>
                     </div>
                     <div class="p-4 bg-gray-50 rounded border print:border-gray-300">
+                        <span class="text-sm text-gray-500 block">Cash Collected (Till)</span>
+                        <span class="text-xl font-bold text-gray-900">{{ formatCurrency(summary.cash_collected) }}</span>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded border print:border-gray-300">
                         <span class="text-sm text-gray-500 block">Total Expenses</span>
                         <span class="text-xl font-bold text-red-600">{{ formatCurrency(summary.total_expenses) }}</span>
                     </div>

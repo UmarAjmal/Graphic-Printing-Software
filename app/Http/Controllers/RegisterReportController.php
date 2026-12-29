@@ -9,15 +9,25 @@ use Inertia\Inertia;
 
 class RegisterReportController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $sessions = RegisterSession::with('user')
+        $query = RegisterSession::with('user')
             ->whereNotNull('closed_at')
-            ->orderBy('closed_at', 'desc')
-            ->paginate(15);
+            ->orderBy('closed_at', 'desc');
+
+        if ($request->filled('start_date')) {
+            $query->whereDate('opened_at', '>=', $request->start_date);
+        }
+        if ($request->filled('end_date')) {
+            $query->whereDate('closed_at', '<=', $request->end_date);
+        }
 
         return Inertia::render('Reports/Register/Index', [
-            'sessions' => $sessions
+            'sessions' => $query->paginate(15)->withQueryString(),
+            'filters' => [
+                'start_date' => $request->start_date,
+                'end_date' => $request->end_date,
+            ],
         ]);
     }
 
@@ -51,23 +61,28 @@ class RegisterReportController extends Controller
         // External/Owner Expenses: Linked to session OR in time range
         $externalExpenses = $allExpenses->where('payment_source', 'external');
 
-        // Recalculate Expected Cash for Report Integrity (Fixing historical bad data)
-        // Expected = Opening + Cash Sales - Drawer Expenses
-        $cashSales = $sales->where('payment_type', 'cash')->sum('grand_total'); // Assuming grand_total is what is collected
+        $tradingSales = $sales->filter(fn ($sale) => !str_starts_with((string) $sale->invoice_no, 'OPB-'));
+
+        // Expected cash in drawer = opening + cash collected at till - drawer expenses.
+        // Use till cash (paid_amount - advance), never grand_total (which includes previous balance).
+        $cashCollected = $tradingSales
+            ->where('payment_type', 'cash')
+            ->sum(fn ($sale) => $sale->tillPaidAmount());
         $totalDrawerExpenses = $drawerExpenses->sum('amount');
-        
-        $session->expected_cash = ($session->opening_cash + $cashSales) - $totalDrawerExpenses;
+
+        $session->expected_cash = ($session->opening_cash + $cashCollected) - $totalDrawerExpenses;
         $session->cash_difference = $session->closing_cash - $session->expected_cash;
 
-        $totalSales = $sales->sum('bill_total'); // Or grand_total depending on logic
-        
-        $paymentMethods = $sales->groupBy('payment_type')->map(function ($group) {
+        $totalSales = $tradingSales->sum('bill_total');
+
+        $paymentMethods = $tradingSales->groupBy('payment_type')->map(function ($group) {
             return $group->sum('bill_total');
         });
+        $cashInDrawer = $cashCollected;
 
         // Stock Sold Summary
         $stockSold = [];
-        foreach ($sales as $sale) {
+        foreach ($tradingSales as $sale) {
             foreach ($sale->saleItems as $item) {
                 $productName = $item->product ? $item->product->name : ($item->description ?? 'Unknown Item');
                 
@@ -95,6 +110,7 @@ class RegisterReportController extends Controller
             'session' => $session,
             'summary' => [
                 'total_sales' => $totalSales,
+                'cash_collected' => $cashInDrawer,
                 'sales_by_method' => $paymentMethods,
                 'total_expenses' => $drawerExpenses->sum('amount'),
                 'expense_breakdown' => $drawerExpenses->groupBy('expense_category_id')->map(function($group) {

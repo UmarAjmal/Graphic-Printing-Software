@@ -80,4 +80,19 @@ class Purchase extends Model
         $nextNumber = $lastPurchase ? (int) substr($lastPurchase->purchase_no, 4) + 1 : 1;
         return 'PUR-' . str_pad($nextNumber, 7, '0', STR_PAD_LEFT);
     }
+
+    public function scopeNotCancelled($query)
+    {
+        return $query->where('status', '!=', 'cancelled');
+    }
+
+    public function scopeTrading($query)
+    {
+        return $query->where('purchase_no', 'not like', 'OPB-%');
+    }
+
+    public function scopePurchasedBetween($query, $start, $end)
+    {
+        return $query->whereBetween('purchased_at', [$start, $end]);
+    }
 }

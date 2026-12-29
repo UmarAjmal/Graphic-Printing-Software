@@ -6,6 +6,17 @@
           <h1 class="text-2xl font-bold text-gray-900">Register Reports</h1>
           <p class="text-sm text-gray-500">View closed register sessions details</p>
         </div>
+        <form class="flex gap-2 items-end print:hidden" @submit.prevent="applyFilters">
+          <div>
+            <label class="block text-xs text-gray-500">From</label>
+            <input v-model="localFilters.start_date" type="date" class="border rounded px-2 py-1">
+          </div>
+          <div>
+            <label class="block text-xs text-gray-500">To</label>
+            <input v-model="localFilters.end_date" type="date" class="border rounded px-2 py-1">
+          </div>
+          <button class="px-3 py-1 bg-indigo-600 text-white rounded">Filter</button>
+        </form>
       </div>
 
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -78,13 +89,24 @@
 </template>
 
 <script setup>
-import { Link } from '@inertiajs/vue3'
+import { reactive } from 'vue'
+import { Link, router } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { EyeIcon } from 'lucide-vue-next'
 
 const props = defineProps({
-  sessions: Object
+  sessions: Object,
+  filters: { type: Object, default: () => ({}) },
 })
+
+const localFilters = reactive({
+  start_date: props.filters?.start_date || '',
+  end_date: props.filters?.end_date || '',
+})
+
+const applyFilters = () => {
+  router.get(route('reports.register.index'), localFilters, { preserveState: true, preserveScroll: true })
+}
 
 const formatCurrency = (amount) => {
   return new Intl.NumberFormat('en-PK', {

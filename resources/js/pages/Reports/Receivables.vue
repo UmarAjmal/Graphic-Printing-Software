@@ -48,16 +48,7 @@
         </div>
 
         <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">From Date</label>
-            <input 
-                type="date" 
-                v-model="filters.start_date"
-                class="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white"
-            >
-        </div>
-
-        <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">To Date</label>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">As of date</label>
             <input 
                 type="date" 
                 v-model="filters.end_date"
@@ -125,6 +116,10 @@
                     <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                         Phone
                     </th>
+                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">0–30</th>
+                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">31–60</th>
+                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">61–90</th>
+                    <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">90+</th>
                     <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                         Balance
                     </th>
@@ -135,7 +130,7 @@
             </thead>
             <tbody class="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                 <tr v-if="filteredCustomers.length === 0">
-                    <td colspan="4" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
+                    <td colspan="8" class="px-6 py-4 text-center text-gray-500 dark:text-gray-400">
                         No customers found matching criteria
                     </td>
                 </tr>
@@ -146,6 +141,10 @@
                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                         {{ customer.phone || '-' }}
                     </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm">{{ formatNumber(customer.current || 0) }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm">{{ formatNumber(customer.days_31_60 || 0) }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm">{{ formatNumber(customer.days_61_90 || 0) }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm">{{ formatNumber(customer.days_90_plus || 0) }}</td>
                     <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-bold" :class="customer.balance >= 0 ? 'text-red-600' : 'text-green-600'">
                         Rs {{ formatNumber(Math.abs(customer.balance)) }}
                     </td>
@@ -174,7 +173,8 @@ import ModernIcon from '@/Components/ModernIcon.vue'
 
 const props = defineProps({
   customers: Array,
-  filters: Object
+  filters: Object,
+  aging_totals: { type: Object, default: () => ({}) },
 })
 
 const filters = ref({

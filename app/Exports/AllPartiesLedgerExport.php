@@ -37,8 +37,10 @@ class AllPartiesLedgerExport implements FromCollection, WithHeadings, WithMappin
 
     public function map($row): array
     {
+        $row = (array) $row;
+
         return [
-            $row['date'],
+            $row['date'] ?? '',
             $row['voucher_no'],
             $row['party_name'],
             $row['description'],

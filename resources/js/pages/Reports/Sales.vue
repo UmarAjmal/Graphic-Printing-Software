@@ -223,7 +223,7 @@ const topProductsChart = computed(() => {
 // Table Configuration
 const tableColumns = [
   { key: 'invoice_no', label: 'Invoice No', type: 'text' },
-  { key: 'created_at', label: 'Date', type: 'date' },
+  { key: 'sold_at', label: 'Date', type: 'date' },
   { key: 'customer.name', label: 'Customer', type: 'text' },
   { key: 'bill_total', label: 'Total', type: 'currency' },
   { key: 'payment_type', label: 'Payment Method', type: 'text' },

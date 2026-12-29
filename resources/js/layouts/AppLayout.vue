@@ -297,9 +297,14 @@ export default {
         if (path.startsWith('/reports/purchases')) return 'reports.purchases'
         if (path.startsWith('/reports/profit')) return 'reports.profit'
         if (path.startsWith('/reports/stock')) return 'reports.stock'
+        if (path.startsWith('/reports/inventory')) return 'reports.inventory'
+        if (path.startsWith('/reports/low-stock')) return 'reports.low-stock'
         if (path.startsWith('/reports/expenses')) return 'reports.expenses'
         if (path.startsWith('/reports/customers')) return 'reports.customers'
         if (path.startsWith('/reports/receivables')) return 'reports.receivables'
+        if (path.startsWith('/reports/payables')) return 'reports.payables'
+        if (path.startsWith('/reports/day-book')) return 'reports.day-book'
+        if (path.startsWith('/reports/tax')) return 'reports.tax'
         if (path.startsWith('/reports/suppliers')) return 'reports.suppliers'
         if (path.startsWith('/reports/all-parties-ledger')) return 'reports.all-parties-ledger'
         if (path.startsWith('/reports')) return 'reports.index'
@@ -353,15 +358,21 @@ export default {
         name: 'Reports',
         icon: 'chart-bar',
         children: [
+          { name: 'All Reports', route: 'reports.index', icon: 'chart-bar' },
           { name: 'Sales Report', route: 'reports.sales', icon: 'trending-up' },
           { name: 'Purchase Report', route: 'reports.purchases', icon: 'shopping-cart' },
-          { name: 'Profit Report', route: 'reports.profit', icon: 'currency-rupee' },
+          { name: 'Profit & Loss', route: 'reports.profit', icon: 'currency-rupee' },
+          { name: 'Day Book', route: 'reports.day-book', icon: 'book-open' },
+          { name: 'Tax Report', route: 'reports.tax', icon: 'chart-bar' },
           { name: 'Stock Report', route: 'reports.stock', icon: 'archive' },
+          { name: 'Inventory Valuation', route: 'reports.inventory', icon: 'archive' },
+          { name: 'Low Stock', route: 'reports.low-stock', icon: 'help-circle' },
           { name: 'Register Report', route: 'reports.register.index', icon: 'clipboard-document-list' },
           { name: 'Expense Report', route: 'reports.expenses', icon: 'cash' },
-          { name: 'Customer Reports', route: 'reports.customers', icon: 'users' },
-          { name: 'Receivables Report', route: 'reports.receivables', icon: 'dollar' },
-          { name: 'Supplier Reports', route: 'reports.suppliers', icon: 'truck' },
+          { name: 'Customer Ledger', route: 'reports.customers', icon: 'users' },
+          { name: 'Receivables Aging', route: 'reports.receivables', icon: 'dollar' },
+          { name: 'Payables Aging', route: 'reports.payables', icon: 'credit-card' },
+          { name: 'Supplier Ledger', route: 'reports.suppliers', icon: 'truck' },
           { name: 'All Parties Ledger', route: 'reports.all-parties-ledger', icon: 'book-open' }
         ]
       },

@@ -44,7 +44,15 @@
         <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Profit Breakdown</h3>
         <div class="space-y-4">
           <div class="flex justify-between items-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-            <span class="font-medium text-green-700 dark:text-green-300">Total Sales</span>
+            <span class="font-medium text-green-700 dark:text-green-300">Gross Sales</span>
+            <span class="font-bold text-green-700 dark:text-green-300">{{ formatCurrency(summary.gross_sales || summary.total_sales) }}</span>
+          </div>
+          <div class="flex justify-between items-center p-4 bg-gray-50 dark:bg-gray-700/40 rounded-lg">
+            <span class="font-medium text-gray-700 dark:text-gray-300">Less: Sales Returns</span>
+            <span class="font-bold text-gray-700 dark:text-gray-300">-{{ formatCurrency(summary.total_returns || 0) }}</span>
+          </div>
+          <div class="flex justify-between items-center p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+            <span class="font-medium text-green-700 dark:text-green-300">Net Sales</span>
             <span class="font-bold text-green-700 dark:text-green-300">{{ formatCurrency(summary.total_sales) }}</span>
           </div>
           <div class="flex justify-between items-center p-4 bg-red-50 dark:bg-red-900/20 rounded-lg">
@@ -274,7 +282,7 @@ const statsCards = computed(() => [
   },
   {
     key: 'total_receivables',
-    label: 'Receivables (Credit Given)',
+    label: 'Outstanding Receivables',
     value: props.summary.total_receivables || 0,
     type: 'currency',
     icon: 'ArrowUpIcon',
@@ -284,7 +292,7 @@ const statsCards = computed(() => [
   },
   {
     key: 'total_payables',
-    label: 'Payables (Credit Taken)',
+    label: 'Outstanding Payables',
     value: props.summary.total_payables || 0,
     type: 'currency',
     icon: 'ArrowDownIcon',

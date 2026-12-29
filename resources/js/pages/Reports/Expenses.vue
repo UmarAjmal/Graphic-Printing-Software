@@ -105,7 +105,14 @@
 
     <!-- Expense List -->
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-6">
-        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Expense Details</h3>
+        <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Expense Details</h3>
+        <div class="flex gap-2">
+            <a :href="exportUrl('pdf')" target="_blank" class="px-3 py-2 text-sm border rounded-md">PDF</a>
+            <a :href="exportUrl('excel')" target="_blank" class="px-3 py-2 text-sm border rounded-md">Excel</a>
+            <a :href="exportUrl('csv')" target="_blank" class="px-3 py-2 text-sm border rounded-md">CSV</a>
+        </div>
+        </div>
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
                 <thead class="bg-gray-50 dark:bg-gray-700">
@@ -161,7 +168,7 @@ const props = defineProps({
 })
 
 const filters = reactive({
-    period: props.filters.period || 'daily',
+    period: props.filters.period || 'yearly',
     start_date: props.filters.start_date || '',
     end_date: props.filters.end_date || '',
     category_id: props.filters.category_id || ''
@@ -180,6 +187,16 @@ const handlePeriodChange = () => {
 
 const applyFilters = () => {
     router.get(route('reports.expenses'), filters, { preserveState: true, preserveScroll: true })
+}
+
+const exportUrl = (format) => {
+    const params = new URLSearchParams({
+        period: filters.period || '',
+        start_date: filters.start_date || '',
+        end_date: filters.end_date || '',
+        category_id: filters.category_id || '',
+    })
+    return `/reports/expenses/export-${format}?${params.toString()}`
 }
 
 const formatDate = (dateString) => {

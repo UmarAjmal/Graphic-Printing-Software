@@ -85,7 +85,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:filters', 'apply'])
 
-const selectedPeriod = ref(props.filters.period || 'daily')
+const selectedPeriod = ref(props.filters.period || 'yearly')
 const startDate = ref(props.filters.start_date || '')
 const endDate = ref(props.filters.end_date || '')
 
@@ -116,7 +116,7 @@ const applyFilters = () => {
 
 // Watch for external filter changes
 watch(() => props.filters, (newFilters) => {
-  selectedPeriod.value = newFilters.period || 'daily'
+  selectedPeriod.value = newFilters.period || 'yearly'
   startDate.value = newFilters.start_date || ''
   endDate.value = newFilters.end_date || ''
 }, { deep: true })

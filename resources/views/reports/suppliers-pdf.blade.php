@@ -301,13 +301,13 @@
                     <td class="center">{{ $index + 1 }}</td>
                     <td>{{ \Carbon\Carbon::parse($entry['date'])->format('d M Y') }}</td>
                     <td>{{ $entry['description'] }}</td>
-                    <td class="currency">{{ $entry['purchase_amount'] > 0 ? number_format($entry['purchase_amount'], 2) : '-' }}</td>
                     <td class="currency">
                         @php
-                            $credit = ($entry['payment'] ?? 0) + ($entry['prepayment'] ?? 0);
+                            $debit = ($entry['payment'] ?? 0) + abs($entry['prepayment'] ?? 0);
                         @endphp
-                        {{ $credit > 0 ? number_format($credit, 2) : '-' }}
+                        {{ $debit > 0 ? number_format($debit, 2) : '-' }}
                     </td>
+                    <td class="currency">{{ $entry['purchase_amount'] > 0 ? number_format($entry['purchase_amount'], 2) : '-' }}</td>
                     <td class="currency {{ $entry['balance'] >= 0 ? 'balance-payable' : 'balance-prepayment' }}">
                         {{ number_format(abs($entry['balance']), 2) }}
                     </td>

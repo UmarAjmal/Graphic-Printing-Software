@@ -100,7 +100,7 @@
     <div class="header">
         @php
             $logoSrc = null;
-            if ($company->logo_path) {
+            if (!empty($company?->logo_path)) {
                 $path = public_path('storage/' . $company->logo_path);
                 if (!file_exists($path)) {
                     $path = storage_path('app/public/' . $company->logo_path);

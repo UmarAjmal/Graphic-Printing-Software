@@ -230,4 +230,28 @@ class Sale extends Model
     {
         return $this->returns->count() > 0;
     }
+
+    /**
+     * Trading invoices only (exclude dummy opening-balance invoices).
+     */
+    public function scopeTrading($query)
+    {
+        return $query->where('invoice_no', 'not like', 'OPB-%');
+    }
+
+    /**
+     * Sales posted in a date range, using sold_at (business date).
+     */
+    public function scopeSoldBetween($query, $start, $end)
+    {
+        return $query->whereBetween('sold_at', [$start, $end]);
+    }
+
+    /**
+     * Cash collected at the till for this invoice (excludes advance applied).
+     */
+    public function tillPaidAmount(): float
+    {
+        return max(0, (float) $this->paid_amount - (float) ($this->advance_used ?? 0));
+    }
 }

@@ -252,7 +252,7 @@
     <div class="header">
         @php
             $logoSrc = null;
-            if ($company->logo_path) {
+            if (!empty($company?->logo_path)) {
                 // Try public path first (served via web)
                 $path = public_path('storage/' . $company->logo_path);
                 

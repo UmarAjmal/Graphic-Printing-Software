@@ -245,6 +245,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/reports/receivables', [ReportController::class, 'receivables'])->name('reports.receivables');
     Route::get('/reports/receivables/export-pdf', [ReportController::class, 'exportReceivablesPDF'])->name('reports.receivables.export-pdf');
 
+    // Payables Report
+    Route::get('/reports/payables', [ReportController::class, 'payables'])->name('reports.payables');
+    Route::get('/reports/payables/export-pdf', [ReportController::class, 'exportPayablesPDF'])->name('reports.payables.export-pdf');
+
+    // Day Book & Tax
+    Route::get('/reports/day-book', [ReportController::class, 'dayBook'])->name('reports.day-book');
+    Route::get('/reports/tax', [ReportController::class, 'tax'])->name('reports.tax');
+
     Route::get('/reports/suppliers', [ReportController::class, 'suppliers'])->name('reports.suppliers');
     Route::get('/reports/suppliers/export/pdf', [ReportController::class, 'exportSuppliersPDF'])->name('reports.suppliers.export.pdf');
     Route::get('/reports/suppliers/export/csv', [ReportController::class, 'exportSuppliersCSV'])->name('reports.suppliers.export.csv');

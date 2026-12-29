@@ -38,7 +38,7 @@ class ReportSalesExport implements FromCollection, WithHeadings, WithMapping, Sh
     public function map($sale): array
     {
         return [
-            $sale->created_at->format('Y-m-d H:i'),
+            optional($sale->sold_at)->format('Y-m-d H:i') ?? optional($sale->created_at)->format('Y-m-d H:i'),
             $sale->invoice_no,
             $sale->customer->name ?? 'Walk-in Customer',
             $sale->bill_total,
