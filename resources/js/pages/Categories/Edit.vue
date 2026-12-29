@@ -1,5 +1,5 @@
 <template>
-  <AppLayout title="Edit Category">
+  
     <div class="max-w-3xl mx-auto py-8 px-4">
       <PageHeader
         title="Edit Category"
@@ -35,7 +35,7 @@
         </form>
       </UiCard>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

@@ -8,7 +8,7 @@
     ]"
     @click="handleClick"
   >
-    <svg v-if="name === 'spinner'" :viewBox="iconData.viewBox || '0 0 24 24'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg v-if="name === 'spinner'" class="premium-icon-spin" :viewBox="iconData.viewBox || '0 0 24 24'" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
       <path :d="iconData.path" />
     </svg>
     <svg v-else-if="name" :viewBox="iconData.viewBox || '0 0 24 24'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -301,7 +301,7 @@ const icons = {
   },
   spinner: {
     viewBox: '0 0 24 24',
-    path: 'M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83'
+    path: 'M21 12a9 9 0 1 1-6.219-8.56'
   },
   refresh: {
     viewBox: '0 0 24 24',

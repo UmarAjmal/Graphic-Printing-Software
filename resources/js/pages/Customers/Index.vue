@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Customers"
       subtitle="Manage your customer database and contact information"
@@ -228,7 +228,7 @@
         </div>
       </div>
     </UiModal>
-  </AppLayout>
+  
 </template>
 
 <script>

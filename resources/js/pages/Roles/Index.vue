@@ -1,6 +1,5 @@
 <template>
-  <AppLayout>
-    <template #header>
+    <div class="space-y-6">
       <PageHeader title="Roles & Permissions" subtitle="Manage user roles and system permissions">
         <template #actions>
           <UiButton @click="$inertia.get(route('roles.create'))" variant="primary">
@@ -9,9 +8,6 @@
           </UiButton>
         </template>
       </PageHeader>
-    </template>
-
-    <div class="space-y-6">
       <!-- Roles Section -->
       <UiCard>
         <template #header>
@@ -175,7 +171,7 @@
         </UiButton>
       </div>
     </UiModal>
-  </AppLayout>
+  
 </template>
 
 <script setup>

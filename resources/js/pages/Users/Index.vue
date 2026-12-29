@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="User Management"
       subtitle="Manage system users and their permissions"
@@ -168,7 +168,7 @@
         </div>
       </div>
     </UiModal>
-  </AppLayout>
+  
 </template>
 
 <script setup>

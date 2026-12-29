@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Expenses"
       subtitle="Track and manage your business expenses"
@@ -258,7 +258,7 @@
         </form>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

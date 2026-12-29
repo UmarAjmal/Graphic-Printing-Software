@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Create User"
       subtitle="Add a new user to the system"
@@ -133,7 +133,7 @@
         </div>
       </form>
     </UiCard>
-  </AppLayout>
+  
 </template>
 
 <script setup>

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout title="Create Unit">
+  
     <div class="max-w-3xl mx-auto py-8 px-4">
       <PageHeader
         title="Add Unit"
@@ -44,7 +44,7 @@
         </form>
       </UiCard>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

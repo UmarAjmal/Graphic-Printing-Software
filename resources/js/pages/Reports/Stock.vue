@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Stock Report"
       subtitle="Detailed analysis of current inventory and stock value"
@@ -90,7 +90,7 @@
         </template>
     </ReportTable>
 
-  </AppLayout>
+  
 </template>
 
 <script setup>

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Expense Categories"
       subtitle="Manage categories for your expenses"
@@ -93,7 +93,7 @@
         </form>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

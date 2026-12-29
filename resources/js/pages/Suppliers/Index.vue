@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Suppliers"
       subtitle="Manage suppliers and vendor relationships"
@@ -161,7 +161,7 @@
         </form>
       </div>
     </Modal>
-  </AppLayout>
+  
 </template>
 
 <script setup>

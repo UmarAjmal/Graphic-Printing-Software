@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Cash Registers"
       subtitle="Manage POS terminals and register operations"
@@ -355,7 +355,7 @@
         </form>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

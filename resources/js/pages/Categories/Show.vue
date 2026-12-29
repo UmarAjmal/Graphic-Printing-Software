@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="`Category: ${category.name}`"
       subtitle="View category details and associated products"
@@ -89,7 +89,7 @@
         </div>
       </UiCard>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

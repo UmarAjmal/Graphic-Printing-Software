@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="`Unit: ${unit.name}`"
       subtitle="View unit details and associated products"
@@ -94,7 +94,7 @@
         </div>
       </UiCard>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

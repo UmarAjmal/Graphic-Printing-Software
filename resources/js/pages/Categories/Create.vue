@@ -1,5 +1,5 @@
 <template>
-  <AppLayout title="Create Category">
+  
     <div class="max-w-3xl mx-auto py-8 px-4">
       <PageHeader
         title="Create Category"
@@ -59,7 +59,7 @@
         </form>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

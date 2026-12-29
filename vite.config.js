@@ -24,9 +24,17 @@ export default defineConfig({
     },
     build: {
         outDir: 'public/build',
+        cssMinify: true,
+        minify: 'esbuild',
+        modulePreload: true,
         rollupOptions: {
             output: {
-                manualChunks: undefined,
+                manualChunks(id) {
+                    if (!id.includes('node_modules')) return;
+                    if (id.includes('chart.js') || id.includes('chartjs')) return 'chart';
+                    if (id.includes('@inertiajs') || id.includes('vue')) return 'vue';
+                    return 'vendor';
+                },
             },
         },
     },

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Customer Reports"
       subtitle="View detailed customer ledger and transaction history"
@@ -236,7 +236,7 @@
       <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-2">No Report Generated</h3>
       <p class="text-gray-500 dark:text-gray-400">Select a customer and date range, then click "Generate Report"</p>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

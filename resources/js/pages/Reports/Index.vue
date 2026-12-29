@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Reports & Analytics"
       subtitle="View and export comprehensive business reports"
@@ -55,7 +55,7 @@
         <FeatureItem text="Detailed transaction tables with complete data" />
       </ul>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

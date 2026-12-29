@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Receivables Report"
       subtitle="Overview of all customer balances"
@@ -162,7 +162,7 @@
         </table>
     </div>
 
-  </AppLayout>
+  
 </template>
 
 <script setup>

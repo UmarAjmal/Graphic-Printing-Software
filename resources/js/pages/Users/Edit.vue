@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Edit User"
       :subtitle="`Edit ${user.name}'s account details`"
@@ -142,7 +142,7 @@
         </div>
       </form>
     </UiCard>
-  </AppLayout>
+  
 </template>
 
 <script setup>

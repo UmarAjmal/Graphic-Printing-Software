@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <!-- Page Header -->
     <PageHeader
       title="Product Catalog"
@@ -557,7 +557,7 @@
       @close="showBarcodeModal = false"
       @print="handleBarcodePrint"
     />
-  </AppLayout>
+  
 </template>
 
 <script setup>

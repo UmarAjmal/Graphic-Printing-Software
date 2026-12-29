@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="customer.name"
       subtitle="Customer Details"
@@ -168,7 +168,7 @@
         </UiCard>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

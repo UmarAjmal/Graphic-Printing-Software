@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Expense Report"
       subtitle="Detailed analysis of business expenses"
@@ -142,7 +142,7 @@
             </div>
         </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <div class="p-6 max-w-7xl mx-auto space-y-6">
       <div class="flex justify-between items-center">
         <div>
@@ -74,7 +74,7 @@
         </div>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

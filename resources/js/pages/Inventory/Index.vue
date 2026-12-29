@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Inventory Management"
       subtitle="Monitor stock levels and manage inventory operations"
@@ -344,7 +344,7 @@
         </form>
       </div>
     </Modal>
-  </AppLayout>
+  
 </template>
 
 <script setup>

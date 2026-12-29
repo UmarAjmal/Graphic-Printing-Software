@@ -68,7 +68,12 @@
     <div class="app-shell-desktop__body">
       <aside
         class="app-shell-desktop__sidebar"
-        :class="{ 'app-shell-desktop__sidebar--collapsed': sidebarCollapsed }"
+        :class="{
+          'app-shell-desktop__sidebar--collapsed': sidebarCollapsed,
+          'app-shell-desktop__sidebar--pinned': sidebarPinned
+        }"
+        @mouseenter="onSidebarEnter"
+        @mouseleave="onSidebarLeave"
       >
         <div class="app-shell-desktop__sidebar-icon">
           <img
@@ -96,14 +101,17 @@
           <button
             type="button"
             class="app-shell-desktop__collapse-btn"
-            :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-            @click="toggleSidebarCollapsed"
+            :class="{ 'is-pinned': sidebarPinned }"
+            :title="sidebarPinned ? 'Unpin — auto collapse' : 'Pin sidebar open'"
+            @click.stop="toggleSidebarPinned"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-              <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
-              <path d="M9 3v18" />
-              <path v-if="sidebarCollapsed" d="M14 9l3 3-3 3" stroke-linecap="round" stroke-linejoin="round" />
-              <path v-else d="M13 9l-3 3 3 3" stroke-linecap="round" stroke-linejoin="round" />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M12 17v5" stroke-linecap="round" />
+              <path
+                d="M9 4h6l-.7 6.2H18L12 16.5 6 10.2h3.7L9 4z"
+                :fill="sidebarPinned ? 'currentColor' : 'none'"
+                stroke-linejoin="round"
+              />
             </svg>
           </button>
         </div>
@@ -111,7 +119,10 @@
 
       <div class="app-shell-desktop__stage-wrap">
         <div class="app-shell-desktop__stage">
-          <main class="app-shell-desktop__stage-scroll">
+          <div v-if="pageLoading" class="app-shell-desktop__loader" aria-live="polite" aria-busy="true">
+            <span class="premium-spinner"></span>
+          </div>
+          <main class="app-shell-desktop__stage-scroll" :class="{ 'is-loading': pageLoading }">
             <slot />
           </main>
         </div>
@@ -204,6 +215,9 @@
       </header>
 
       <main class="app-layout-mobile__main py-3">
+        <div v-if="pageLoading" class="app-layout-mobile__loader" aria-live="polite">
+          <span class="premium-spinner"></span>
+        </div>
         <div class="max-w-7xl mx-auto px-2 sm:px-4">
           <slot />
         </div>
@@ -253,9 +267,14 @@ export default {
     } = useSessionManagement()
 
     const sidebarOpen = ref(false)
-    const sidebarCollapsed = ref(false)
+    const sidebarPinned = ref(false)
+    const sidebarHover = ref(false)
+    const pageLoading = ref(false)
     const userMenuOpen = ref(false)
     const isDesktopShell = ref(false)
+    let sidebarLeaveTimer = null
+
+    const sidebarCollapsed = computed(() => !sidebarPinned.value && !sidebarHover.value)
 
     const showSessionWarning = computed(() => showWarning.value)
     const sessionTimeRemaining = computed(() => timeRemaining.value)
@@ -366,9 +385,30 @@ export default {
       localStorage.setItem('direction', direction.value)
     }
 
-    const toggleSidebarCollapsed = () => {
-      sidebarCollapsed.value = !sidebarCollapsed.value
-      localStorage.setItem('sidebarCollapsed', sidebarCollapsed.value ? '1' : '0')
+    const toggleSidebarPinned = () => {
+      sidebarPinned.value = !sidebarPinned.value
+      localStorage.setItem('sidebarPinned', sidebarPinned.value ? '1' : '0')
+    }
+
+    const onSidebarEnter = () => {
+      clearTimeout(sidebarLeaveTimer)
+      sidebarHover.value = true
+    }
+
+    const onSidebarLeave = () => {
+      clearTimeout(sidebarLeaveTimer)
+      sidebarLeaveTimer = setTimeout(() => {
+        sidebarHover.value = false
+      }, 160)
+    }
+
+    const onInertiaStart = (event) => {
+      if (event.detail?.visit?.prefetch) return
+      pageLoading.value = true
+    }
+
+    const onInertiaFinish = () => {
+      pageLoading.value = false
     }
 
     const syncShellScrollLock = () => {
@@ -391,10 +431,23 @@ export default {
       isDesktopShell.value = window.innerWidth >= SHELL_BREAKPOINT
       syncShellScrollLock()
       sidebarOpen.value = false
+      const savedPinned = localStorage.getItem('sidebarPinned')
       const savedCollapsed = localStorage.getItem('sidebarCollapsed')
-      if (savedCollapsed === '1') sidebarCollapsed.value = true
+      if (savedPinned === '1' || savedCollapsed === '0') {
+        sidebarPinned.value = true
+      }
 
       initializeTheme()
+
+      document.addEventListener('inertia:start', onInertiaStart)
+      document.addEventListener('inertia:finish', onInertiaFinish)
+      document.addEventListener('inertia:error', onInertiaFinish)
+
+      ;['dashboard', 'products.index', 'sales.index', 'customers.index', 'sales.create'].forEach((name) => {
+        try {
+          router.prefetch(route(name))
+        } catch (_) {}
+      })
 
       const savedDirection = localStorage.getItem('direction')
       if (savedDirection) {
@@ -415,6 +468,10 @@ export default {
 
     onUnmounted(() => {
       window.removeEventListener('resize', handleResize)
+      document.removeEventListener('inertia:start', onInertiaStart)
+      document.removeEventListener('inertia:finish', onInertiaFinish)
+      document.removeEventListener('inertia:error', onInertiaFinish)
+      clearTimeout(sidebarLeaveTimer)
       document.documentElement.classList.remove('lg-shell-locked')
     })
 
@@ -441,6 +498,8 @@ export default {
     return {
       sidebarOpen,
       sidebarCollapsed,
+      sidebarPinned,
+      pageLoading,
       userMenuOpen,
       isDesktopShell,
       currentRoute,
@@ -450,7 +509,9 @@ export default {
       company,
       toggleTheme,
       toggleDirection,
-      toggleSidebarCollapsed,
+      toggleSidebarPinned,
+      onSidebarEnter,
+      onSidebarLeave,
       logout,
       closeSidebar,
       handleNavigation,

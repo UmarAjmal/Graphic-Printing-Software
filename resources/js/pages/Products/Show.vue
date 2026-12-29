@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="product.name"
       subtitle="Product Details"
@@ -159,7 +159,7 @@
         </div>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

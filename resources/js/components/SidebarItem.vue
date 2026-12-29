@@ -1,56 +1,72 @@
 <template>
   <div class="mb-1">
-    <!-- Modern Main Item -->
-    <div
-      @click="handleClick"
+    <Link
+      v-if="item.route && !item.children"
+      :href="itemHref(item.route)"
+      prefetch
+      :title="item.name"
       :class="[
-        'modern-sidebar-item group cursor-pointer',
-        {
-          'modern-sidebar-item--active': active || isExpanded
-        }
+        'modern-sidebar-item group',
+        { 'modern-sidebar-item--active': active }
       ]"
+      @click="emit('navigate')"
     >
       <ModernIcon
         :name="getIconName(item.icon)"
         size="sm"
         class="modern-sidebar-item__icon flex-shrink-0"
       />
-      
       <span class="flex-1 text-left">{{ item.name }}</span>
-      
-      <!-- Modern Expand Arrow -->
+    </Link>
+
+    <button
+      v-else
+      type="button"
+      :title="item.name"
+      :class="[
+        'modern-sidebar-item group w-full',
+        { 'modern-sidebar-item--active': active || isExpanded }
+      ]"
+      @click="handleClick"
+    >
+      <ModernIcon
+        :name="getIconName(item.icon)"
+        size="sm"
+        class="modern-sidebar-item__icon flex-shrink-0"
+      />
+      <span class="flex-1 text-left">{{ item.name }}</span>
       <ModernIcon
         v-if="item.children && item.children.length > 0"
         name="chevron"
         size="xs"
-        :class="[
-          'transition-transform duration-200 text-gray-400',
-          { 'rotate-90': isExpanded }
-        ]"
+        class="sidebar-chevron transition-transform duration-200"
+        :class="{ 'rotate-90': isExpanded }"
       />
-    </div>
-    
-    <!-- Modern Submenu -->
-    <div 
-      v-if="item.children && item.children.length > 0 && !collapsed" 
+    </button>
+
+    <div
+      v-if="item.children && item.children.length > 0 && !collapsed"
       class="overflow-hidden transition-all duration-300 ease-out"
       :class="isExpanded ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0'"
     >
       <div class="ml-6 space-y-1 py-2">
-        <div
+        <Link
           v-for="child in item.children"
           :key="child.name"
-          @click="handleChildClick(child)"
+          :href="itemHref(child.route)"
+          prefetch
           :class="[
-            'modern-sidebar-item cursor-pointer text-sm',
-            {
-              'modern-sidebar-item--active': routeName === child.route
-            }
+            'modern-sidebar-item text-sm',
+            { 'modern-sidebar-item--active': routeName === child.route }
           ]"
+          @click="emit('navigate')"
         >
-          <div class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600 shrink-0" :class="{ '!bg-orange-500': routeName === child.route }"></div>
+          <div
+            class="sidebar-dot shrink-0"
+            :class="{ 'sidebar-dot--active': routeName === child.route }"
+          ></div>
           <span>{{ child.name }}</span>
-        </div>
+        </Link>
       </div>
     </div>
   </div>
@@ -58,7 +74,7 @@
 
 <script setup>
 import { computed, ref, inject } from 'vue'
-import { router } from '@inertiajs/vue3'
+import { Link } from '@inertiajs/vue3'
 import ModernIcon from './ModernIcon.vue'
 
 const props = defineProps({
@@ -289,45 +305,23 @@ const routeMap = {
   'settings': '/settings'
 }
 
-const navigateToRoute = (route) => {
+const itemHref = (name) => {
+  if (!name) return '#'
   try {
-    emit('navigate')
-    const url = routeMap[route] || `/${route}`
-    console.log('Navigating to:', url)
-        
-        router.visit(url, {
-          method: 'get',
-          preserveState: false,
-          preserveScroll: false,
-          replace: false,
-          onError: (errors) => {
-            console.error('Navigation errors:', errors)
-            window.location.href = url
-          }
-        })
-      } catch (error) {
-        console.error('Navigation error:', error)
-        const url = routeMap[route] || `/${route}`
-        window.location.href = url
-      }
+    if (typeof route === 'function') {
+      return route(name)
     }
-    
-    const handleClick = () => {
-      // If item has children, toggle expansion
-      if (props.item.children && props.item.children.length > 0) {
-        isExpanded.value = !isExpanded.value
-      }
-      // If item has a route and no children, navigate
-      else if (props.item.route) {
-        navigateToRoute(props.item.route)
-      }
-    }
-    
-    const handleChildClick = (child) => {
-      if (child.route) {
-        navigateToRoute(child.route)
-      }
-    }
+  } catch (_) {
+    /* Ziggy may not know the name in tests */
+  }
+  return routeMap[name] || `/${String(name).replace(/\./g, '/')}`
+}
+
+const handleClick = () => {
+  if (props.item.children && props.item.children.length > 0) {
+    isExpanded.value = !isExpanded.value
+  }
+}
     
     // Map icon names for ModernIcon component
 const getIconName = (iconName) => {

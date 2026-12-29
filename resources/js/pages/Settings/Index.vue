@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="System Settings"
       subtitle="Configure application preferences and system options"
@@ -270,7 +270,7 @@
         </div>
       </template>
     </UiModal>
-  </AppLayout>
+  
 </template>
 
 <script setup>

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Profit Report"
       subtitle="Business profitability analysis and financial insights"
@@ -188,7 +188,7 @@
         </table>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader 
       title="Company Settings" 
       subtitle="Manage your company profile and branding information"
@@ -236,7 +236,7 @@
 
     <!-- Add bottom padding to prevent content overlap with sticky bar -->
     <div class="h-20"></div>
-  </AppLayout>
+  
 </template>
 
 <script>

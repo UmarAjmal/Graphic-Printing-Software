@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Tax Configuration"
       subtitle="Configure tax rates, GST settings, and tax calculation rules"
@@ -228,7 +228,7 @@
         </div>
       </UiCard>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

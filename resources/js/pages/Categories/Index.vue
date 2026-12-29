@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Categories"
       subtitle="Manage product categories and classifications"
@@ -81,7 +81,7 @@
         </template>
       </DataTable>
     </UiCard>
-  </AppLayout>
+  
 </template>
 
 <script setup>

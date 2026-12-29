@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <div class="p-6">
       <div class="max-w-4xl mx-auto">
         <!-- Header -->
@@ -209,7 +209,7 @@
         </form>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script>

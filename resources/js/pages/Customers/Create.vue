@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="isEdit ? 'Edit Customer' : 'Add New Customer'"
       :subtitle="isEdit ? 'Update customer information' : 'Create a new customer in your database'"
@@ -153,7 +153,7 @@
         </div>
       </UiCard>
     </form>
-  </AppLayout>
+  
 </template>
 
 <script setup>

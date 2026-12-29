@@ -282,8 +282,8 @@
 }
 
 .modern-sidebar-item:hover {
-  background: var(--color-gray-50);
-  color: var(--color-gray-900);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 .modern-sidebar-item--active {
@@ -353,12 +353,12 @@
 }
 
 .dark .modern-sidebar-item {
-  color: var(--color-gray-600);
+  color: #ffffff;
 }
 
 .dark .modern-sidebar-item:hover {
-  background: var(--color-dark-surface);
-  color: var(--color-gray-700);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
 }
 
 .dark .modern-sidebar-item--active {

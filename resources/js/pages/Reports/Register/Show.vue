@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <div class="p-6 max-w-7xl mx-auto space-y-6 print:p-0 print:max-w-none print:m-0">
       
       <!-- Action Bar (Hidden in Print) -->
@@ -248,7 +248,7 @@
         </div>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

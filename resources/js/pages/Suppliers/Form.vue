@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="isEdit ? 'Edit Supplier' : 'Add New Supplier'"
       :subtitle="isEdit ? 'Update supplier information' : 'Create a new supplier in your system'"
@@ -131,7 +131,7 @@
         </div>
       </UiCard>
     </form>
-  </AppLayout>
+  
 </template>
 
 <script setup>

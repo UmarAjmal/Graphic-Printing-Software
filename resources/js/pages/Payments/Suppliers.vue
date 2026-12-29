@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <div class="p-4 sm:p-6">
       <div class="max-w-7xl mx-auto">
         <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-0">
@@ -100,7 +100,7 @@
         </div>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="All Parties Ledger"
       subtitle="Combined ledger summary for all Customers and Suppliers"
@@ -123,7 +123,7 @@
         </div>
     </div>
 
-  </AppLayout>
+  
 </template>
 
 <script setup>

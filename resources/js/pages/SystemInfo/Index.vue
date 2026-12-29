@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="System Information"
       subtitle="View system details, version information, and performance metrics"
@@ -329,7 +329,7 @@
         </div>
       </UiCard>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

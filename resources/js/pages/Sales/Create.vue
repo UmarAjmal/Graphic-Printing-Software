@@ -1,5 +1,5 @@
 <template>
-  <AppLayout title="Add Sale">
+  
     <!-- Register Not Open Warning Banner -->
     <div v-if="!hasOpenRegister" class="bg-red-600 border-l-4 border-red-900 px-4 py-3 shadow-lg mb-4 mx-4 mt-4">
       <div class="flex items-center justify-between">
@@ -596,7 +596,7 @@
       </div>
     </div>
 
-  </AppLayout>
+  
 </template>
 
 <script setup>

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader 
       title="Dashboard" 
       :subtitle="company?.company_name ? `Welcome to ${company.company_name}` : 'Welcome to your POS system overview'"
@@ -154,7 +154,7 @@
         </div>
       </div>
     </UiCard>
-  </AppLayout>
+  
 </template>
 
 <script>

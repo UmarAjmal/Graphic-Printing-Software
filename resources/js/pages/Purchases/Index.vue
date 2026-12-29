@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Purchases"
       subtitle="Manage purchase orders and inventory procurement"
@@ -285,7 +285,7 @@
         </div>
       </div>
     </Modal>
-  </AppLayout>
+  
 </template>
 
 <script setup>

@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="isEdit ? 'Edit Product' : 'Add New Product'"
       :subtitle="isEdit ? 'Update product information' : 'Create a new product in your catalog'"
@@ -389,7 +389,7 @@
         </div>
       </UiCard>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

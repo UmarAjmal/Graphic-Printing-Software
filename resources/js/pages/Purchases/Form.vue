@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="purchase?.id ? 'Edit Purchase Order' : 'Create Purchase Order'"
       :subtitle="purchase?.id ? `Edit PO #${purchase.purchase_no || purchase.po_number || ''}` : 'Create a new purchase order'"
@@ -431,7 +431,7 @@
         </div>
       </div>
     </Modal>
-  </AppLayout>
+  
 </template>
 
 <script setup>

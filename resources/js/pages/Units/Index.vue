@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Units"
       subtitle="Manage product units of measurement"
@@ -81,7 +81,7 @@
         </template>
       </DataTable>
     </UiCard>
-  </AppLayout>
+  
 </template>
 
 <script setup>

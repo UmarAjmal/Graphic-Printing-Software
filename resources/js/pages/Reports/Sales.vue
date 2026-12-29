@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Sales Report"
       subtitle="Comprehensive sales analytics and performance insights"
@@ -108,7 +108,7 @@
       :filters="filters"
       @page-change="changePage"
     />
-  </AppLayout>
+  
 </template>
 
 <script setup>

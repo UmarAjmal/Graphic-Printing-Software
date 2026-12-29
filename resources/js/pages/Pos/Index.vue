@@ -1,5 +1,5 @@
 <template>
-  <AppLayout title="POS">
+  
     <!-- Top Bar -->
     <div class="sticky top-0 z-30 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
       <div class="flex items-center justify-between">
@@ -829,7 +829,7 @@
         </button>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

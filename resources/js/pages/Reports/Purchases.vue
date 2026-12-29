@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Purchase Report"
       subtitle="Comprehensive purchase analytics and supplier insights"
@@ -71,7 +71,7 @@
       :filters="filters"
       @page-change="changePage"
     />
-  </AppLayout>
+  
 </template>
 
 <script setup>

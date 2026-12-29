@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       title="Stock Adjustment"
       subtitle="Adjust inventory levels for stock corrections"
@@ -275,7 +275,7 @@
         </div>
       </div>
     </Modal>
-  </AppLayout>
+  
 </template>
 
 <script setup>

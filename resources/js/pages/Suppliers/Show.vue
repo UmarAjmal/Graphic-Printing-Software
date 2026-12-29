@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="supplier.name"
       subtitle="Supplier Details and Purchase History"
@@ -136,7 +136,7 @@
         </UiCard>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>

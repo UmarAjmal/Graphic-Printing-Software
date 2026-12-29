@@ -1,5 +1,5 @@
 <template>
-  <AppLayout>
+  
     <PageHeader
       :title="`Purchase Order #${purchase.purchase_no}`"
       :subtitle="`View purchase order details`"
@@ -166,7 +166,7 @@
         </UiCard>
       </div>
     </div>
-  </AppLayout>
+  
 </template>
 
 <script setup>
