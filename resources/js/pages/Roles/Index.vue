@@ -2,7 +2,7 @@
     <div class="space-y-6">
       <PageHeader title="Roles & Permissions" subtitle="Manage user roles and system permissions">
         <template #actions>
-          <UiButton @click="$inertia.get(route('roles.create'))" variant="primary">
+          <UiButton v-if="can('roles.write')" @click="$inertia.get(route('roles.create'))" variant="primary">
             <ModernIcon name="user-plus" class="w-4 h-4 mr-2" />
             Create Role
           </UiButton>
@@ -11,8 +11,8 @@
       <!-- Roles Section -->
       <UiCard>
         <template #header>
-          <h3 class="text-lg font-medium text-gray-900 dark:text-white">System Roles</h3>
-          <p class="text-sm text-gray-500 dark:text-gray-400">Manage user roles and their associated permissions</p>
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">Roles</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Built-in and custom roles. Tick Read / Write per module on Edit.</p>
         </template>
 
         <div class="overflow-x-auto">
@@ -51,6 +51,7 @@
                     <div class="ml-4">
                       <div class="text-sm font-medium text-gray-900 dark:text-white">
                         {{ role.name }}
+                        <span v-if="role.is_system" class="ml-2 text-[10px] uppercase tracking-wide text-purple-600 dark:text-purple-300">system</span>
                       </div>
                       <div class="text-sm text-gray-500 dark:text-gray-400">
                         {{ role.slug }}
@@ -84,21 +85,15 @@
                 <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                   <div class="flex items-center justify-end space-x-2">
                     <UiButton 
-                      @click="$inertia.get(route('roles.show', role.id))" 
-                      variant="secondary" 
-                      size="sm"
-                    >
-                      View
-                    </UiButton>
-                    <UiButton 
+                      v-if="can('roles.write')"
                       @click="$inertia.get(route('roles.edit', role.id))" 
                       variant="secondary" 
                       size="sm"
                     >
-                      Edit
+                      Edit access
                     </UiButton>
                     <UiButton 
-                      v-if="!isSystemRole(role.slug)"
+                      v-if="can('roles.write') && !role.is_system"
                       @click="confirmDelete(role)" 
                       variant="danger" 
                       size="sm"
@@ -139,7 +134,7 @@
           </div>
         </UiCard>
 
-        <UiCard class="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800" @click="$inertia.get(route('permissions.index'))">
+        <UiCard v-if="can('roles.write')" class="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800" @click="$inertia.get(route('permissions.index'))">
           <div class="flex items-center">
             <div class="flex-shrink-0 h-12 w-12 bg-purple-100 dark:bg-purple-900 rounded-lg flex items-center justify-center">
               <svg class="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -175,14 +170,17 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { reactive, computed } from 'vue'
 import { router } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import UiCard from '@/components/UiCard.vue'
 import UiButton from '@/components/UiButton.vue'
 import UiModal from '@/components/UiModal.vue'
 import ModernIcon from '@/components/ModernIcon.vue'
+
+const { can } = useCan()
 
 // Props
 const props = defineProps({
@@ -209,10 +207,6 @@ const getRoleColor = (slug) => {
     accountant: 'bg-green-500'
   }
   return colors[slug] || 'bg-gray-500'
-}
-
-const isSystemRole = (slug) => {
-  return ['admin', 'sales', 'accountant'].includes(slug)
 }
 
 const confirmDelete = (role) => {

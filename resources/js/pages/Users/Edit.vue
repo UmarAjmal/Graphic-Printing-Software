@@ -54,9 +54,7 @@
               :class="form.errors.role ? 'border-red-500' : ''"
               required
             >
-              <option value="admin">Administrator</option>
-              <option value="sales">Sales Staff</option>
-              <option value="accountant">Accountant</option>
+              <option v-for="role in roles" :key="role.slug" :value="role.slug">{{ role.name }}</option>
             </select>
             <p v-if="form.errors.role" class="mt-1 text-sm text-red-600">{{ form.errors.role }}</p>
           </div>
@@ -94,18 +92,10 @@
 
         <!-- Role Permissions Info -->
         <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
-          <h4 class="text-sm font-medium text-blue-900 dark:text-blue-200 mb-2">Role Permissions</h4>
-          <div class="space-y-2 text-sm text-blue-800 dark:text-blue-300">
-            <div v-if="form.role === 'admin'">
-              <strong>Administrator:</strong> Full system access including user management, settings, reports, and all POS functions.
-            </div>
-            <div v-else-if="form.role === 'sales'">
-              <strong>Sales Staff:</strong> Access to POS system, customer management, and basic inventory viewing.
-            </div>
-            <div v-else-if="form.role === 'accountant'">
-              <strong>Accountant:</strong> Access to reports, sales history, financial data, and inventory management.
-            </div>
-          </div>
+          <h4 class="text-sm font-medium text-blue-900 dark:text-blue-200 mb-2">Role access</h4>
+          <p class="text-sm text-blue-800 dark:text-blue-300">
+            {{ selectedRole?.description || 'This role’s Read / Write matrix is managed under Roles & Access.' }}
+          </p>
         </div>
 
         <!-- Self-Edit Warning -->
@@ -146,6 +136,7 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useForm } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'
@@ -157,10 +148,10 @@ import ModernIcon from '@/components/ModernIcon.vue'
 
 // Props
 const props = defineProps({
-  user: Object
+  user: Object,
+  roles: { type: Array, default: () => [] },
 })
 
-// Form state
 const form = useForm({
   name: props.user.name,
   email: props.user.email,
@@ -168,6 +159,8 @@ const form = useForm({
   password: '',
   password_confirmation: ''
 })
+
+const selectedRole = computed(() => props.roles.find((role) => role.slug === form.role))
 
 // Submit form
 const submit = () => {

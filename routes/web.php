@@ -34,9 +34,11 @@ Route::get('/welcome', function () {
 
 // Redirect root to dashboard for authenticated users, login for guests
 Route::get('/', function () {
-    return auth()->check() 
-        ? redirect()->route('dashboard')
-        : redirect()->route('login');
+    if (!auth()->check()) {
+        return redirect()->route('login');
+    }
+
+    return redirect()->route(auth()->user()->homeRouteName());
 });
 
 // Include authentication routes
@@ -49,13 +51,19 @@ use App\Http\Controllers\PaymentController;
 // Protected routes - require authentication
 Route::middleware(['auth'])->group(function () {
     
-    // Expenses
-    Route::resource('expense-categories', ExpenseCategoryController::class);
-    Route::resource('expenses', ExpenseController::class);
+    Route::middleware(['permission:expenses.read'])->group(function () {
+        Route::resource('expense-categories', ExpenseCategoryController::class)->only(['index', 'show']);
+        Route::resource('expenses', ExpenseController::class)->only(['index', 'show']);
+    });
+    Route::middleware(['permission:expenses.write'])->group(function () {
+        Route::resource('expense-categories', ExpenseCategoryController::class)->except(['index', 'show']);
+        Route::resource('expenses', ExpenseController::class)->except(['index', 'show']);
+    });
 
-    // Dashboard
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/api/dashboard/data', [DashboardController::class, 'getData'])->name('api.dashboard.data');
+    Route::middleware(['permission:dashboard.read'])->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/api/dashboard/data', [DashboardController::class, 'getData'])->name('api.dashboard.data');
+    });
 
     // Session Management
     Route::prefix('api/session')->group(function () {
@@ -66,227 +74,176 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/test', [App\Http\Controllers\TestSessionController::class, 'testSession'])->name('api.session.test');
     });
 
-    // POS Routes - permission-based access
-    Route::middleware(['permission:sales.pos'])->group(function () {
+    Route::middleware(['permission:pos.read'])->group(function () {
         Route::get('/pos', [POSController::class, 'index'])->name('pos.index');
         Route::get('/sales/create', [POSController::class, 'create'])->name('sales.create');
-        Route::post('/pos/checkout', [POSController::class, 'checkout'])->name('pos.checkout');
-        Route::put('/pos/update/{id}', [POSController::class, 'update'])->name('pos.update');
         Route::get('/pos/print/a4/{sale}', [POSController::class, 'printA4'])->name('pos.print.a4');
         Route::get('/pos/print/80mm/{sale}', [POSController::class, 'print80mm'])->name('pos.print.80mm');
         Route::get('/pos/preview/a4/{sale}', [POSController::class, 'previewA4'])->name('pos.preview.a4');
         Route::get('/pos/preview/80mm/{sale}', [POSController::class, 'preview80mm'])->name('pos.preview.80mm');
     });
-
-    // Customers - Full CRUD (specific routes first)
-    Route::get('/customers/export', [CustomerController::class, 'export'])->name('customers.export');
-    Route::post('/customers/import', [CustomerController::class, 'import'])->name('customers.import');
-    Route::get('/customers/datatable', [CustomerController::class, 'tableData'])->name('customers.datatable');
-    Route::get('/customers/create', [CustomerController::class, 'create'])->name('customers.create');
-    Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
-    Route::post('/customers', [CustomerController::class, 'store'])->name('customers.store');
-    Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
-    Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->name('customers.edit');
-    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
-    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->name('customers.destroy');
-    
-    // Customer Payment Management
-    Route::get('/customers/{customer}/account', [CustomerController::class, 'account'])->name('customers.account');
-    Route::post('/customers/{customer}/advances', [CustomerController::class, 'storeAdvance'])->name('customers.advances.store');
-    Route::post('/customers/{customerId}/pending-payments/{pendingPaymentId}/credit-payment', [CustomerController::class, 'storeCreditPayment'])->name('customers.credit.payment');
-    
-    // Customer API routes for POS
-    Route::get('/api/customers/search', [CustomerController::class, 'search'])->name('api.customers.search');
-    Route::get('/api/customers/{customer}/pos-info', [CustomerController::class, 'getPosInfo'])->name('api.customers.pos-info');
-    Route::get('/api/customers/{customer}/account', [CustomerController::class, 'apiAccount'])->name('api.customers.account');
-    
-    // Categories - Full CRUD
-    Route::get('/categories/datatable', [CategoryController::class, 'tableData'])->name('categories.datatable');
-    Route::get('/categories/export', [CategoryController::class, 'export'])->name('categories.export');
-    Route::resource('categories', CategoryController::class);
-    
-    // Units - Full CRUD
-    Route::get('/units/datatable', [UnitController::class, 'tableData'])->name('units.datatable');
-    Route::get('/units/export', [UnitController::class, 'export'])->name('units.export');
-    Route::resource('units', UnitController::class);
-    
-    // Products - Full CRUD (specific routes first)
-    Route::get('/products/datatable', [ProductController::class, 'tableData'])->name('products.datatable');
-    Route::get('/products/create', [ProductController::class, 'create'])->name('products.create');
-    Route::get('/products', [ProductController::class, 'index'])->name('products.index');
-    Route::post('/products', [ProductController::class, 'store'])->name('products.store');
-    Route::post('/products/import', [ProductController::class, 'import'])->name('products.import');
-    Route::get('/products/export', [ProductController::class, 'export'])->name('products.export');
-    Route::post('/products/generate-sku', [ProductController::class, 'generateSku'])->name('products.generate-sku');
-    Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show');
-    Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
-    Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
-    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
-    Route::get('/products/{product}/barcode', [ProductController::class, 'barcode'])->name('products.barcode');
-    
-    // Suppliers - Full CRUD (specific routes first)
-    Route::get('/suppliers/datatable', [SupplierController::class, 'tableData'])->name('suppliers.datatable');
-    Route::post('/suppliers/import', [SupplierController::class, 'import'])->name('suppliers.import');
-    Route::get('/suppliers/export', [SupplierController::class, 'export'])->name('suppliers.export');
-    Route::patch('/suppliers/{supplier}/toggle-status', [SupplierController::class, 'toggleStatus'])->name('suppliers.toggle-status');
-    Route::get('/suppliers/create', [SupplierController::class, 'create'])->name('suppliers.create');
-    Route::get('/suppliers', [SupplierController::class, 'index'])->name('suppliers.index');
-    Route::post('/suppliers', [SupplierController::class, 'store'])->name('suppliers.store');
-    Route::get('/suppliers/{supplier}', [SupplierController::class, 'show'])->name('suppliers.show');
-    Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])->name('suppliers.edit');
-    Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->name('suppliers.update');
-    Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->name('suppliers.destroy');
-
-    // Purchases
-    Route::get('/purchases/datatable', [PurchaseController::class, 'tableData'])->name('purchases.datatable');
-    Route::get('/api/purchases/table', [PurchaseController::class, 'tableData'])->name('api.purchases.table');
-    Route::get('/purchases/export', [PurchaseController::class, 'export'])->name('purchases.export');
-    Route::post('/purchases/{purchase}/receive', [PurchaseController::class, 'receive'])->name('purchases.receive');
-    Route::patch('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->name('purchases.cancel');
-    Route::patch('/purchases/{purchase}/update-status', [PurchaseController::class, 'updateStatus'])->name('purchases.update-status');
-    Route::resource('purchases', PurchaseController::class);
-
-    // Inventory
-    Route::get('/inventory', [InventoryController::class, 'index'])->name('inventory.index');
-    Route::get('/api/inventory/data', [InventoryController::class, 'getData'])->name('api.inventory.data');
-    Route::get('/inventory/datatable', [InventoryController::class, 'getData'])->name('inventory.datatable');
-    Route::get('/api/inventory/batches/{product}', [InventoryController::class, 'getBatches'])->name('api.inventory.batches');
-    Route::get('/api/inventory/history/{product}', [InventoryController::class, 'getHistory'])->name('api.inventory.history');
-    Route::get('/api/customers/search', [CustomerController::class, 'search'])->name('api.customers.search');
-
-    Route::post('/inventory/adjust', [StockAdjustmentController::class, 'store'])->name('inventory.adjust');
-    Route::get('/stock-adjustments/create', [StockAdjustmentController::class, 'create'])->name('stock-adjustments.create');
-    Route::post('/stock-adjustments', [StockAdjustmentController::class, 'store'])->name('stock-adjustments.store');
-    Route::get('/api/adjustments/batches/{product}', [StockAdjustmentController::class, 'getBatches'])->name('api.adjustments.batches');
-
-    // Company Settings
-    Route::get('/settings/company', [CompanySettingController::class, 'index'])->name('settings.company');
-    Route::post('/settings/company', [CompanySettingController::class, 'update'])->name('settings.company.update');
-
-    // User Management (Permission-based access)
-    Route::middleware(['permission:users.view'])->group(function () {
-        Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    });
-    
-    Route::middleware(['permission:users.create'])->group(function () {
-        Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
-        Route::post('/users', [UserController::class, 'store'])->name('users.store');
-    });
-    
-    Route::middleware(['permission:users.edit'])->group(function () {
-        Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-        Route::put('/users/{user}', [UserController::class, 'update'])->name('users.update');
-    });
-    
-    Route::middleware(['permission:users.delete'])->group(function () {
-        Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    Route::middleware(['permission:pos.write'])->group(function () {
+        Route::post('/pos/checkout', [POSController::class, 'checkout'])->name('pos.checkout');
+        Route::put('/pos/update/{id}', [POSController::class, 'update'])->name('pos.update');
     });
 
-    // Role & Permission Management (Admin Only)
-    Route::middleware(['permission:users.roles'])->group(function () {
-        Route::resource('roles', RoleController::class);
-        Route::patch('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->name('roles.permissions.update');
-        
-        Route::resource('permissions', PermissionController::class);
-        Route::patch('/permissions/{permission}/toggle', [PermissionController::class, 'toggleStatus'])->name('permissions.toggle');
+    Route::get('/customers/export', [CustomerController::class, 'export'])->middleware('permission:customers.read')->name('customers.export');
+    Route::post('/customers/import', [CustomerController::class, 'import'])->middleware('permission:customers.write')->name('customers.import');
+    Route::get('/customers/datatable', [CustomerController::class, 'tableData'])->middleware('permission:customers.read')->name('customers.datatable');
+    Route::get('/customers/create', [CustomerController::class, 'create'])->middleware('permission:customers.write')->name('customers.create');
+    Route::get('/customers', [CustomerController::class, 'index'])->middleware('permission:customers.read')->name('customers.index');
+    Route::post('/customers', [CustomerController::class, 'store'])->middleware('permission:customers.write')->name('customers.store');
+    Route::get('/customers/{customer}/account', [CustomerController::class, 'account'])->middleware('permission:customers.read')->name('customers.account');
+    Route::get('/customers/{customer}/edit', [CustomerController::class, 'edit'])->middleware('permission:customers.write')->name('customers.edit');
+    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('permission:customers.write')->name('customers.update');
+    Route::delete('/customers/{customer}', [CustomerController::class, 'destroy'])->middleware('permission:customers.write')->name('customers.destroy');
+    Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('permission:customers.read')->name('customers.show');
+    Route::post('/customers/{customer}/advances', [CustomerController::class, 'storeAdvance'])->middleware('permission:customers.write')->name('customers.advances.store');
+    Route::post('/customers/{customerId}/pending-payments/{pendingPaymentId}/credit-payment', [CustomerController::class, 'storeCreditPayment'])->middleware('permission:customers.write')->name('customers.credit.payment');
+    Route::get('/api/customers/search', [CustomerController::class, 'search'])->middleware('permission:customers.read|pos.read')->name('api.customers.search');
+    Route::get('/api/customers/{customer}/pos-info', [CustomerController::class, 'getPosInfo'])->middleware('permission:customers.read|pos.read')->name('api.customers.pos-info');
+    Route::get('/api/customers/{customer}/account', [CustomerController::class, 'apiAccount'])->middleware('permission:customers.read')->name('api.customers.account');
+    
+    Route::get('/categories/datatable', [CategoryController::class, 'tableData'])->middleware('permission:categories.read')->name('categories.datatable');
+    Route::get('/categories/export', [CategoryController::class, 'export'])->middleware('permission:categories.read')->name('categories.export');
+    Route::resource('categories', CategoryController::class)->only(['index', 'show'])->middleware('permission:categories.read');
+    Route::resource('categories', CategoryController::class)->except(['index', 'show'])->middleware('permission:categories.write');
+
+    Route::get('/units/datatable', [UnitController::class, 'tableData'])->middleware('permission:units.read')->name('units.datatable');
+    Route::get('/units/export', [UnitController::class, 'export'])->middleware('permission:units.read')->name('units.export');
+    Route::resource('units', UnitController::class)->only(['index', 'show'])->middleware('permission:units.read');
+    Route::resource('units', UnitController::class)->except(['index', 'show'])->middleware('permission:units.write');
+
+    Route::get('/products/datatable', [ProductController::class, 'tableData'])->middleware('permission:products.read')->name('products.datatable');
+    Route::get('/products/create', [ProductController::class, 'create'])->middleware('permission:products.write')->name('products.create');
+    Route::get('/products', [ProductController::class, 'index'])->middleware('permission:products.read')->name('products.index');
+    Route::post('/products', [ProductController::class, 'store'])->middleware('permission:products.write')->name('products.store');
+    Route::post('/products/import', [ProductController::class, 'import'])->middleware('permission:products.write')->name('products.import');
+    Route::get('/products/export', [ProductController::class, 'export'])->middleware('permission:products.read')->name('products.export');
+    Route::post('/products/generate-sku', [ProductController::class, 'generateSku'])->middleware('permission:products.write')->name('products.generate-sku');
+    Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->middleware('permission:products.write')->name('products.edit');
+    Route::put('/products/{product}', [ProductController::class, 'update'])->middleware('permission:products.write')->name('products.update');
+    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->middleware('permission:products.write')->name('products.destroy');
+    Route::get('/products/{product}/barcode', [ProductController::class, 'barcode'])->middleware('permission:products.read')->name('products.barcode');
+    Route::get('/products/{product}', [ProductController::class, 'show'])->middleware('permission:products.read')->name('products.show');
+    
+    Route::get('/suppliers/datatable', [SupplierController::class, 'tableData'])->middleware('permission:suppliers.read')->name('suppliers.datatable');
+    Route::post('/suppliers/import', [SupplierController::class, 'import'])->middleware('permission:suppliers.write')->name('suppliers.import');
+    Route::get('/suppliers/export', [SupplierController::class, 'export'])->middleware('permission:suppliers.read')->name('suppliers.export');
+    Route::patch('/suppliers/{supplier}/toggle-status', [SupplierController::class, 'toggleStatus'])->middleware('permission:suppliers.write')->name('suppliers.toggle-status');
+    Route::get('/suppliers/create', [SupplierController::class, 'create'])->middleware('permission:suppliers.write')->name('suppliers.create');
+    Route::get('/suppliers', [SupplierController::class, 'index'])->middleware('permission:suppliers.read')->name('suppliers.index');
+    Route::post('/suppliers', [SupplierController::class, 'store'])->middleware('permission:suppliers.write')->name('suppliers.store');
+    Route::get('/suppliers/{supplier}/edit', [SupplierController::class, 'edit'])->middleware('permission:suppliers.write')->name('suppliers.edit');
+    Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('permission:suppliers.write')->name('suppliers.update');
+    Route::delete('/suppliers/{supplier}', [SupplierController::class, 'destroy'])->middleware('permission:suppliers.write')->name('suppliers.destroy');
+    Route::get('/suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('permission:suppliers.read')->name('suppliers.show');
+
+    Route::get('/purchases/datatable', [PurchaseController::class, 'tableData'])->middleware('permission:purchases.read')->name('purchases.datatable');
+    Route::get('/api/purchases/table', [PurchaseController::class, 'tableData'])->middleware('permission:purchases.read')->name('api.purchases.table');
+    Route::get('/purchases/export', [PurchaseController::class, 'export'])->middleware('permission:purchases.read')->name('purchases.export');
+    Route::post('/purchases/{purchase}/receive', [PurchaseController::class, 'receive'])->middleware('permission:purchases.write')->name('purchases.receive');
+    Route::patch('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->middleware('permission:purchases.write')->name('purchases.cancel');
+    Route::patch('/purchases/{purchase}/update-status', [PurchaseController::class, 'updateStatus'])->middleware('permission:purchases.write')->name('purchases.update-status');
+    Route::resource('purchases', PurchaseController::class)->only(['index', 'show'])->middleware('permission:purchases.read');
+    Route::resource('purchases', PurchaseController::class)->except(['index', 'show'])->middleware('permission:purchases.write');
+
+    Route::get('/inventory', [InventoryController::class, 'index'])->middleware('permission:inventory.read')->name('inventory.index');
+    Route::get('/api/inventory/data', [InventoryController::class, 'getData'])->middleware('permission:inventory.read')->name('api.inventory.data');
+    Route::get('/inventory/datatable', [InventoryController::class, 'getData'])->middleware('permission:inventory.read')->name('inventory.datatable');
+    Route::get('/api/inventory/batches/{product}', [InventoryController::class, 'getBatches'])->middleware('permission:inventory.read')->name('api.inventory.batches');
+    Route::get('/api/inventory/history/{product}', [InventoryController::class, 'getHistory'])->middleware('permission:inventory.read')->name('api.inventory.history');
+
+    Route::post('/inventory/adjust', [StockAdjustmentController::class, 'store'])->middleware('permission:inventory.write')->name('inventory.adjust');
+    Route::get('/stock-adjustments/create', [StockAdjustmentController::class, 'create'])->middleware('permission:inventory.write')->name('stock-adjustments.create');
+    Route::post('/stock-adjustments', [StockAdjustmentController::class, 'store'])->middleware('permission:inventory.write')->name('stock-adjustments.store');
+    Route::get('/api/adjustments/batches/{product}', [StockAdjustmentController::class, 'getBatches'])->middleware('permission:inventory.read')->name('api.adjustments.batches');
+
+    Route::get('/settings/company', [CompanySettingController::class, 'index'])->middleware('permission:settings.read')->name('settings.company');
+    Route::post('/settings/company', [CompanySettingController::class, 'update'])->middleware('permission:settings.write')->name('settings.company.update');
+
+    Route::get('/users', [UserController::class, 'index'])->middleware('permission:users.read')->name('users.index');
+    Route::get('/users/create', [UserController::class, 'create'])->middleware('permission:users.write')->name('users.create');
+    Route::post('/users', [UserController::class, 'store'])->middleware('permission:users.write')->name('users.store');
+    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->middleware('permission:users.write')->name('users.edit');
+    Route::put('/users/{user}', [UserController::class, 'update'])->middleware('permission:users.write')->name('users.update');
+    Route::delete('/users/{user}', [UserController::class, 'destroy'])->middleware('permission:users.write')->name('users.destroy');
+
+    Route::resource('roles', RoleController::class)->only(['index'])->middleware('permission:roles.read');
+    Route::resource('roles', RoleController::class)->except(['index'])->middleware('permission:roles.write');
+    Route::patch('/roles/{role}/permissions', [RoleController::class, 'updatePermissions'])->middleware('permission:roles.write')->name('roles.permissions.update');
+    Route::resource('permissions', PermissionController::class)->middleware('permission:roles.write');
+    Route::patch('/permissions/{permission}/toggle', [PermissionController::class, 'toggleStatus'])->middleware('permission:roles.write')->name('permissions.toggle');
+
+    Route::get('/api/sales/table', [SaleController::class, 'tableData'])->middleware('permission:sales.read')->name('api.sales.table');
+    Route::get('/sales/export', [SaleController::class, 'export'])->middleware('permission:reports.write')->name('sales.export');
+
+    Route::get('/registers', [RegisterController::class, 'index'])->middleware('permission:registers.read')->name('registers.index');
+    Route::post('/registers/open', [RegisterController::class, 'open'])->middleware('permission:registers.write')->name('registers.open');
+    Route::post('/registers/close', [RegisterController::class, 'close'])->middleware('permission:registers.write')->name('registers.close');
+
+    Route::middleware(['permission:reports.read'])->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
+        Route::get('/reports/purchases', [ReportController::class, 'purchases'])->name('reports.purchases');
+        Route::get('/reports/profit', [ReportController::class, 'profit'])->name('reports.profit');
+        Route::get('/reports/expenses', [ReportController::class, 'expenses'])->name('reports.expenses');
+        Route::get('/reports/register', [\App\Http\Controllers\RegisterReportController::class, 'index'])->name('reports.register.index');
+        Route::get('/reports/register/{id}', [\App\Http\Controllers\RegisterReportController::class, 'show'])->name('reports.register.show');
+        Route::get('/reports/customers', [ReportController::class, 'customers'])->name('reports.customers');
+        Route::get('/reports/receivables', [ReportController::class, 'receivables'])->name('reports.receivables');
+        Route::get('/reports/payables', [ReportController::class, 'payables'])->name('reports.payables');
+        Route::get('/reports/day-book', [ReportController::class, 'dayBook'])->name('reports.day-book');
+        Route::get('/reports/tax', [ReportController::class, 'tax'])->name('reports.tax');
+        Route::get('/reports/suppliers', [ReportController::class, 'suppliers'])->name('reports.suppliers');
+        Route::get('/reports/stock', [ReportController::class, 'stock'])->name('reports.stock');
+        Route::get('/reports/all-parties-ledger', [ReportController::class, 'allPartiesLedger'])->name('reports.all-parties-ledger');
+        Route::get('/api/reports/data', [ReportController::class, 'getData'])->name('api.reports.data');
+        Route::get('/reports/inventory', [ReportController::class, 'inventory'])->name('reports.inventory');
+        Route::get('/reports/low-stock', [ReportController::class, 'lowStock'])->name('reports.low-stock');
     });
 
-    // Sales - permission-based access (using SalesController for main routes)
-    Route::middleware(['permission:sales.view_all|sales.view_own'])->group(function () {
-        Route::get('/api/sales/table', [SaleController::class, 'tableData'])->name('api.sales.table');
+    Route::middleware(['permission:reports.write'])->group(function () {
+        Route::get('/reports/sales/export-pdf', [ReportController::class, 'exportSalesPDF'])->name('reports.sales.export-pdf');
+        Route::get('/reports/sales/export-excel', [ReportController::class, 'exportSalesExcel'])->name('reports.sales.export-excel');
+        Route::get('/reports/sales/export-csv', [ReportController::class, 'exportSalesCSV'])->name('reports.sales.export-csv');
+        Route::get('/reports/purchases/export-pdf', [ReportController::class, 'exportPurchasesPDF'])->name('reports.purchases.export-pdf');
+        Route::get('/reports/purchases/export-excel', [ReportController::class, 'exportPurchasesExcel'])->name('reports.purchases.export-excel');
+        Route::get('/reports/purchases/export-csv', [ReportController::class, 'exportPurchasesCSV'])->name('reports.purchases.export-csv');
+        Route::get('/reports/profit/export-pdf', [ReportController::class, 'exportProfitPDF'])->name('reports.profit.export-pdf');
+        Route::get('/reports/profit/export-excel', [ReportController::class, 'exportProfitExcel'])->name('reports.profit.export-excel');
+        Route::get('/reports/profit/export-csv', [ReportController::class, 'exportProfitCSV'])->name('reports.profit.export-csv');
+        Route::get('/reports/expenses/export-pdf', [ReportController::class, 'exportExpensesPDF'])->name('reports.expenses.export-pdf');
+        Route::get('/reports/expenses/export-excel', [ReportController::class, 'exportExpensesExcel'])->name('reports.expenses.export-excel');
+        Route::get('/reports/expenses/export-csv', [ReportController::class, 'exportExpensesCSV'])->name('reports.expenses.export-csv');
+        Route::get('/reports/customers/export/pdf', [ReportController::class, 'exportCustomersPDF'])->name('reports.customers.export.pdf');
+        Route::get('/reports/customers/export/csv', [ReportController::class, 'exportCustomersCSV'])->name('reports.customers.export.csv');
+        Route::get('/reports/receivables/export-pdf', [ReportController::class, 'exportReceivablesPDF'])->name('reports.receivables.export-pdf');
+        Route::get('/reports/payables/export-pdf', [ReportController::class, 'exportPayablesPDF'])->name('reports.payables.export-pdf');
+        Route::get('/reports/suppliers/export/pdf', [ReportController::class, 'exportSuppliersPDF'])->name('reports.suppliers.export.pdf');
+        Route::get('/reports/suppliers/export/csv', [ReportController::class, 'exportSuppliersCSV'])->name('reports.suppliers.export.csv');
+        Route::get('/api/reports/export/top-products', [ReportController::class, 'exportTopProducts'])->name('api.reports.export.top-products');
+        Route::get('/api/reports/export/top-customers', [ReportController::class, 'exportTopCustomers'])->name('api.reports.export.top-customers');
+        Route::get('/api/reports/export/sales-history', [ReportController::class, 'exportSalesHistory'])->name('api.reports.export.sales-history');
     });
-    
-    Route::middleware(['permission:reports.export'])->group(function () {
-        Route::get('/sales/export', [SaleController::class, 'export'])->name('sales.export');
-    });
 
-    // Cash Registers
-    Route::get('/registers', [RegisterController::class, 'index'])->name('registers.index');
-    Route::post('/registers/open', [RegisterController::class, 'open'])->name('registers.open');
-    Route::post('/registers/close', [RegisterController::class, 'close'])->name('registers.close');
-
-    // Reports - accessible by admin and accountant
-    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
-    
-    // Sales Reports
-    Route::get('/reports/sales', [ReportController::class, 'sales'])->name('reports.sales');
-    Route::get('/reports/sales/export-pdf', [ReportController::class, 'exportSalesPDF'])->name('reports.sales.export-pdf');
-    Route::get('/reports/sales/export-excel', [ReportController::class, 'exportSalesExcel'])->name('reports.sales.export-excel');
-    Route::get('/reports/sales/export-csv', [ReportController::class, 'exportSalesCSV'])->name('reports.sales.export-csv');
-    
-    // Purchase Reports
-    Route::get('/reports/purchases', [ReportController::class, 'purchases'])->name('reports.purchases');
-    Route::get('/reports/purchases/export-pdf', [ReportController::class, 'exportPurchasesPDF'])->name('reports.purchases.export-pdf');
-    Route::get('/reports/purchases/export-excel', [ReportController::class, 'exportPurchasesExcel'])->name('reports.purchases.export-excel');
-    Route::get('/reports/purchases/export-csv', [ReportController::class, 'exportPurchasesCSV'])->name('reports.purchases.export-csv');
-    
-    // Profit Reports
-    Route::get('/reports/profit', [ReportController::class, 'profit'])->name('reports.profit');
-    Route::get('/reports/profit/export-pdf', [ReportController::class, 'exportProfitPDF'])->name('reports.profit.export-pdf');
-    Route::get('/reports/profit/export-excel', [ReportController::class, 'exportProfitExcel'])->name('reports.profit.export-excel');
-    Route::get('/reports/profit/export-csv', [ReportController::class, 'exportProfitCSV'])->name('reports.profit.export-csv');
-    
-    // Expense Reports
-    Route::get('/reports/expenses', [ReportController::class, 'expenses'])->name('reports.expenses');
-    Route::get('/reports/expenses/export-pdf', [ReportController::class, 'exportExpensesPDF'])->name('reports.expenses.export-pdf');
-    Route::get('/reports/expenses/export-excel', [ReportController::class, 'exportExpensesExcel'])->name('reports.expenses.export-excel');
-    Route::get('/reports/expenses/export-csv', [ReportController::class, 'exportExpensesCSV'])->name('reports.expenses.export-csv');
-    
-    // Register Reports
-    Route::get('/reports/register', [\App\Http\Controllers\RegisterReportController::class, 'index'])->name('reports.register.index');
-    Route::get('/reports/register/{id}', [\App\Http\Controllers\RegisterReportController::class, 'show'])->name('reports.register.show');
-
-    // Customer Reports
-    Route::get('/reports/customers', [ReportController::class, 'customers'])->name('reports.customers');
-    Route::get('/reports/customers/export/pdf', [ReportController::class, 'exportCustomersPDF'])->name('reports.customers.export.pdf');
-    Route::get('/reports/customers/export/csv', [ReportController::class, 'exportCustomersCSV'])->name('reports.customers.export.csv');
-
-    // Receivables Report
-    Route::get('/reports/receivables', [ReportController::class, 'receivables'])->name('reports.receivables');
-    Route::get('/reports/receivables/export-pdf', [ReportController::class, 'exportReceivablesPDF'])->name('reports.receivables.export-pdf');
-
-    // Payables Report
-    Route::get('/reports/payables', [ReportController::class, 'payables'])->name('reports.payables');
-    Route::get('/reports/payables/export-pdf', [ReportController::class, 'exportPayablesPDF'])->name('reports.payables.export-pdf');
-
-    // Day Book & Tax
-    Route::get('/reports/day-book', [ReportController::class, 'dayBook'])->name('reports.day-book');
-    Route::get('/reports/tax', [ReportController::class, 'tax'])->name('reports.tax');
-
-    Route::get('/reports/suppliers', [ReportController::class, 'suppliers'])->name('reports.suppliers');
-    Route::get('/reports/suppliers/export/pdf', [ReportController::class, 'exportSuppliersPDF'])->name('reports.suppliers.export.pdf');
-    Route::get('/reports/suppliers/export/csv', [ReportController::class, 'exportSuppliersCSV'])->name('reports.suppliers.export.csv');
-    
-    // Stock Report
-    Route::get('/reports/stock', [ReportController::class, 'stock'])->name('reports.stock');
-
-    // All Parties Ledger
-    Route::get('/reports/all-parties-ledger', [ReportController::class, 'allPartiesLedger'])->name('reports.all-parties-ledger');
-
-    // Legacy routes (keep for backward compatibility)
-    Route::get('/api/reports/data', [ReportController::class, 'getData'])->name('api.reports.data');
-    Route::get('/api/reports/export/top-products', [ReportController::class, 'exportTopProducts'])->name('api.reports.export.top-products');
-    Route::get('/api/reports/export/top-customers', [ReportController::class, 'exportTopCustomers'])->name('api.reports.export.top-customers');
-    Route::get('/api/reports/export/sales-history', [ReportController::class, 'exportSalesHistory'])->name('api.reports.export.sales-history');
-    Route::get('/reports/inventory', [ReportController::class, 'inventory'])->name('reports.inventory');
-    Route::get('/reports/low-stock', [ReportController::class, 'lowStock'])->name('reports.low-stock');
-
-    // Settings
     Route::get('/settings', function () {
         return Inertia::render('Settings/Index');
-    })->name('settings');
+    })->middleware('permission:settings.read|users.read|roles.read')->name('settings');
 
-    // Company Settings - permission-based access
-    Route::middleware(['permission:settings.company'])->group(function () {
+    Route::middleware(['permission:settings.read'])->group(function () {
         Route::get('/company/settings', [CompanySettingController::class, 'index'])->name('company.settings');
-        Route::post('/company/settings', [CompanySettingController::class, 'update'])->name('company.settings.update');
-        
-        // Tax Settings
         Route::get('/settings/tax', [TaxSettingController::class, 'index'])->name('settings.tax');
+        Route::get('/settings/backup', [BackupController::class, 'index'])->name('settings.backup');
+        Route::get('/settings/backup/download/{id}', [BackupController::class, 'download'])->name('settings.backup.download');
+        Route::get('/settings/system-info', [SystemInfoController::class, 'index'])->name('settings.system-info');
+        Route::get('/admin/database-cleanup', [\App\Http\Controllers\Admin\DatabaseCleanupController::class, 'index']);
+    });
+
+    Route::middleware(['permission:settings.write'])->group(function () {
+        Route::post('/company/settings', [CompanySettingController::class, 'update'])->name('company.settings.update');
         Route::post('/settings/tax', [TaxSettingController::class, 'update'])->name('settings.tax.update');
         Route::post('/settings/tax/rates', [TaxSettingController::class, 'updateRates'])->name('settings.tax.rates.update');
-        
-        // Database Cleanup - admin only
         Route::post('/settings/database/clear-all', [DatabaseCleanupController::class, 'clearAll'])->name('settings.database.clear-all');
         Route::post('/settings/database/clear-customers', [DatabaseCleanupController::class, 'clearCustomers'])->name('settings.database.clear-customers');
         Route::post('/settings/database/clear-suppliers', [DatabaseCleanupController::class, 'clearSuppliers'])->name('settings.database.clear-suppliers');
@@ -295,9 +252,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/settings/database/clear-purchases', [DatabaseCleanupController::class, 'clearPurchases'])->name('settings.database.clear-purchases');
         Route::post('/settings/database/clear-categories', [DatabaseCleanupController::class, 'clearCategories'])->name('settings.database.clear-categories');
         Route::post('/settings/database/clear-units', [DatabaseCleanupController::class, 'clearUnits'])->name('settings.database.clear-units');
-        
-        // Admin database cleanup routes (for tests)
-        Route::get('/admin/database-cleanup', [\App\Http\Controllers\Admin\DatabaseCleanupController::class, 'index']);
         Route::post('/admin/database-cleanup/clear-all', [\App\Http\Controllers\Admin\DatabaseCleanupController::class, 'clearAll']);
         Route::post('/admin/database-cleanup/clear-customers', [\App\Http\Controllers\Admin\DatabaseCleanupController::class, 'clearCustomers']);
         Route::post('/admin/database-cleanup/clear-suppliers', [\App\Http\Controllers\Admin\DatabaseCleanupController::class, 'clearSuppliers']);
@@ -306,70 +260,44 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/admin/database-cleanup/clear-purchases', [\App\Http\Controllers\Admin\DatabaseCleanupController::class, 'clearPurchases']);
         Route::post('/admin/database-cleanup/clear-categories', [\App\Http\Controllers\Admin\DatabaseCleanupController::class, 'clearCategories']);
         Route::post('/admin/database-cleanup/clear-units', [\App\Http\Controllers\Admin\DatabaseCleanupController::class, 'clearUnits']);
-        
-        // Backup & Restore
-        Route::get('/settings/backup', [BackupController::class, 'index'])->name('settings.backup');
         Route::post('/settings/backup/create', [BackupController::class, 'create'])->name('settings.backup.create');
         Route::post('/settings/backup/restore', [BackupController::class, 'restore'])->name('settings.backup.restore');
-    Route::post('/settings/backup/empty', [BackupController::class, 'empty'])->name('settings.backup.empty');
-        Route::get('/settings/backup/download/{id}', [BackupController::class, 'download'])->name('settings.backup.download');
+        Route::post('/settings/backup/empty', [BackupController::class, 'empty'])->name('settings.backup.empty');
         Route::delete('/settings/backup/{id}', [BackupController::class, 'delete'])->name('settings.backup.delete');
         Route::post('/settings/backup/automated', [BackupController::class, 'updateAutomated'])->name('settings.backup.automated.update');
-        
-        // System Information
-        Route::get('/settings/system-info', [SystemInfoController::class, 'index'])->name('settings.system-info');
     });
 
-    // Sales History & Returns
-    Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
+    Route::get('/sales', [SalesController::class, 'index'])->middleware('permission:sales.read')->name('sales.index');
+    Route::get('/sales/{sale}', [SalesController::class, 'show'])->middleware('permission:sales.read')->name('sales.show')->whereNumber('sale');
+    Route::delete('/sales/{sale}', [SalesController::class, 'destroy'])->middleware('permission:sales.write')->name('sales.destroy')->whereNumber('sale');
+    Route::get('/sales/{sale}/return', [SalesController::class, 'createReturn'])->middleware('permission:sales.write')->name('sales.return.create')->whereNumber('sale');
+    Route::post('/sales/{sale}/return', [SalesController::class, 'storeReturn'])->middleware('permission:sales.write')->name('sales.return.store')->whereNumber('sale');
 
-    // Payments
-    Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');
-    Route::post('/payments', [PaymentController::class, 'store'])->name('payments.store');
-    Route::put('/payments/{payment}', [PaymentController::class, 'update'])->name('payments.update');
-    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->name('payments.destroy');
-    Route::get('/api/party-balance', [PaymentController::class, 'getPartyBalance'])->name('api.party.balance');
-
+    Route::get('/payments', [PaymentController::class, 'index'])->middleware('permission:payments.read')->name('payments.index');
+    Route::post('/payments', [PaymentController::class, 'store'])->middleware('permission:payments.write')->name('payments.store');
+    Route::put('/payments/{payment}', [PaymentController::class, 'update'])->middleware('permission:payments.write')->name('payments.update');
+    Route::delete('/payments/{payment}', [PaymentController::class, 'destroy'])->middleware('permission:payments.write')->name('payments.destroy');
+    Route::get('/api/party-balance', [PaymentController::class, 'getPartyBalance'])->middleware('permission:payments.read')->name('api.party.balance');
     Route::get('/payments/customers', function () {
         return Inertia::render('Payments/Customers');
-    })->name('payments.customers');
-
+    })->middleware('permission:payments.read')->name('payments.customers');
     Route::get('/payments/suppliers', function () {
         return Inertia::render('Payments/Suppliers');
-    })->name('payments.suppliers');
+    })->middleware('permission:payments.read')->name('payments.suppliers');
 
-    // Supplier API routes for Payments
-    Route::get('/api/suppliers/search', [SupplierController::class, 'search'])->name('api.suppliers.search');
-    Route::get('/api/suppliers/{supplier}/account', [SupplierController::class, 'apiAccount'])->name('api.suppliers.account');
-    Route::post('/suppliers/{supplier}/prepayments', [SupplierController::class, 'storePrepayment'])->name('suppliers.prepayments.store');
-    Route::post('/suppliers/{supplier}/payments/{purchase}', [SupplierController::class, 'storePayment'])->name('suppliers.payments.store');
+    Route::get('/api/suppliers/search', [SupplierController::class, 'search'])->middleware('permission:suppliers.read|purchases.read|payments.read')->name('api.suppliers.search');
+    Route::get('/api/suppliers/{supplier}/account', [SupplierController::class, 'apiAccount'])->middleware('permission:suppliers.read|payments.read')->name('api.suppliers.account');
+    Route::post('/suppliers/{supplier}/prepayments', [SupplierController::class, 'storePrepayment'])->middleware('permission:suppliers.write|payments.write')->name('suppliers.prepayments.store');
+    Route::post('/suppliers/{supplier}/payments/{purchase}', [SupplierController::class, 'storePayment'])->middleware('permission:suppliers.write|payments.write')->name('suppliers.payments.store');
 
-    Route::get('/sales/{sale}', [SalesController::class, 'show'])
-        ->name('sales.show')
-        ->whereNumber('sale');
-    Route::delete('/sales/{sale}', [SalesController::class, 'destroy'])
-        ->name('sales.destroy')
-        ->whereNumber('sale');
-    
-    // Returns - permission-based access
-    Route::middleware(['permission:sales.returns'])->group(function () {
-        Route::get('/sales/{sale}/return', [SalesController::class, 'createReturn'])
-            ->name('sales.return.create')
-            ->whereNumber('sale');
-        Route::post('/sales/{sale}/return', [SalesController::class, 'storeReturn'])
-            ->name('sales.return.store')
-            ->whereNumber('sale');
+    Route::middleware(['permission:sales.read|pos.read'])->group(function () {
+        Route::get('/prints/invoice/{sale}/a4', [PrintController::class, 'invoiceA4'])->name('prints.invoice.a4');
+        Route::get('/prints/invoice/{sale}/80mm', [PrintController::class, 'invoice80mm'])->name('prints.invoice.80mm');
+        Route::get('/prints/return/{saleReturn}/a4', [PrintController::class, 'returnA4'])->name('prints.return.a4');
+        Route::get('/prints/return/{saleReturn}/80mm', [PrintController::class, 'return80mm'])->name('prints.return.80mm');
     });
 
-    // Print Routes - accessible by all authenticated users
-    Route::get('/prints/invoice/{sale}/a4', [PrintController::class, 'invoiceA4'])->name('prints.invoice.a4');
-    Route::get('/prints/invoice/{sale}/80mm', [PrintController::class, 'invoice80mm'])->name('prints.invoice.80mm');
-    Route::get('/prints/return/{saleReturn}/a4', [PrintController::class, 'returnA4'])->name('prints.return.a4');
-    Route::get('/prints/return/{saleReturn}/80mm', [PrintController::class, 'return80mm'])->name('prints.return.80mm');
-
-
-    // Export Routes - permission-based access
-    Route::middleware(['permission:reports.export'])->group(function () {
+    Route::middleware(['permission:reports.write'])->group(function () {
         Route::get('/exports/sales/csv', [ExportController::class, 'salesCsv'])->name('exports.sales.csv');
         Route::get('/exports/sales/excel', [ExportController::class, 'salesExcel'])->name('exports.sales.excel');
         Route::get('/exports/returns/csv', [ExportController::class, 'returnsCsv'])->name('exports.returns.csv');
@@ -412,7 +340,7 @@ Route::middleware(['auth'])->group(function () {
                 ]
             ], 500);
         }
-    });
+    })->middleware('permission:settings.write');
 });
 
 // Storage Link Fallback for Shared Hosting

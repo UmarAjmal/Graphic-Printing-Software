@@ -7,6 +7,7 @@
       <template #actions>
         <div class="flex flex-col sm:flex-row gap-2">
           <button
+            v-if="can('suppliers.write')"
             @click="showImportModal = true"
             class="bg-green-500 text-white px-2 sm:px-4 py-2 rounded-lg hover:bg-green-600 flex items-center justify-center gap-2 text-sm"
           >
@@ -21,6 +22,7 @@
             <span class="hidden sm:inline">Export</span>
           </a>
           <Link
+            v-if="can('suppliers.write')"
             :href="route('suppliers.create')"
             class="bg-primary-600 text-white px-3 py-2 rounded-lg hover:bg-primary-700 flex items-center justify-center gap-2 text-sm"
           >
@@ -167,6 +169,9 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import UiCard from '@/components/UiCard.vue'

@@ -452,6 +452,7 @@
           </div>
 
           <button 
+            v-if="can('pos.write')"
             @click="processPayment"
             :disabled="!hasOpenRegister"
             :title="!hasOpenRegister ? 'Please open a cash register first' : ''"
@@ -602,6 +603,9 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import axios from 'axios'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import { formatCurrency } from '@/utils/currency'
 import ModernIcon from '@/components/ModernIcon.vue'

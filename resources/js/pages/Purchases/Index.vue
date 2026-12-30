@@ -16,6 +16,7 @@
             <span class="hidden sm:inline">Export</span>
           </a>
           <Link
+            v-if="can('purchases.write')"
             :href="route('purchases.create')"
             class="bg-primary-600 text-white px-3 py-2 rounded-lg hover:bg-primary-700 flex items-center justify-center gap-2 text-sm"
           >
@@ -291,6 +292,9 @@
 <script setup>
 import { ref, onMounted, watch, computed } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import { Combobox, ComboboxInput, ComboboxButton, ComboboxOptions, ComboboxOption, TransitionRoot } from '@headlessui/vue'
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'

@@ -9,6 +9,7 @@
       <div class="flex flex-col sm:flex-row gap-3">
         <!-- Import Button -->
         <button
+          v-if="can('products.write')"
           @click="showImportModal = true"
           class="icon-btn icon-btn--secondary icon-btn--modern text-sm order-3 sm:order-1 group"
         >
@@ -32,6 +33,7 @@
 
         <!-- Add Product Button -->
         <button
+          v-if="can('products.write')"
           @click="$inertia.visit(route('products.create'))"
           class="icon-btn icon-btn--primary icon-btn--gradient text-sm order-1 sm:order-3 group"
         >
@@ -44,7 +46,7 @@
     </PageHeader>
 
     <!-- Quick Add Product Button -->
-    <div class="mb-6">
+    <div v-if="can('products.write')" class="mb-6">
       <button
         @click="$inertia.visit(route('products.create'))"
         class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center shadow-lg"
@@ -564,6 +566,9 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { router } from '@inertiajs/vue3'
 import axios from 'axios'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 
 // Route helper
 const route = window.route

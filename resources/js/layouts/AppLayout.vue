@@ -58,7 +58,7 @@
               <div class="font-medium">{{ $page.props.auth?.user?.name || 'User' }}</div>
               <div class="text-xs opacity-70">{{ $page.props.auth?.user?.role || 'Role' }}</div>
             </div>
-            <Link :href="route('settings')">Settings</Link>
+            <Link v-if="can('settings.read') || can('users.read') || can('roles.read')" :href="route('settings')">Settings</Link>
             <button type="button" @click="logout">Sign out</button>
           </div>
         </div>
@@ -233,6 +233,7 @@ import { useCompanyStore } from '../stores/company.js'
 import { setGlobalCurrency } from '../utils/currency.js'
 import { useTheme } from '../stores/theme.js'
 import { useSessionManagement } from '../composables/useSessionManagement.js'
+import { useCan } from '../composables/useCan.js'
 
 const SHELL_BREAKPOINT = 992
 
@@ -245,6 +246,7 @@ export default {
     Link
   },
   setup() {
+    const { can } = useCan()
     const { company, loadCompany } = useCompanyStore()
     const { isDark, toggleTheme, initializeTheme } = useTheme()
     const {
@@ -318,66 +320,82 @@ export default {
 
     const direction = ref('ltr')
 
-    const navigation = [
-      { name: 'Dashboard', route: 'dashboard', icon: 'home' },
-      { name: 'Add Sale', route: 'sales.create', icon: 'plus-circle' },
+    const allNavigation = [
+      { name: 'Dashboard', route: 'dashboard', icon: 'home', can: 'dashboard.read' },
+      { name: 'Add Sale', route: 'sales.create', icon: 'plus-circle', can: 'pos.read' },
       {
         name: 'Products',
         icon: 'cube',
         children: [
-          { name: 'Product List', route: 'products.index', icon: 'list' },
-          { name: 'Add New Product', route: 'products.create', icon: 'plus' },
-          { name: 'Categories', route: 'categories.index', icon: 'tag' },
-          { name: 'Units', route: 'units.index', icon: 'scale' }
+          { name: 'Product List', route: 'products.index', icon: 'list', can: 'products.read' },
+          { name: 'Add New Product', route: 'products.create', icon: 'plus', can: 'products.write' },
+          { name: 'Categories', route: 'categories.index', icon: 'tag', can: 'categories.read' },
+          { name: 'Units', route: 'units.index', icon: 'scale', can: 'units.read' }
         ]
       },
       {
         name: 'People',
         icon: 'users',
         children: [
-          { name: 'Add Customer', route: 'customers.create', icon: 'user-plus' },
-          { name: 'Customer List', route: 'customers.index', icon: 'users' },
-          { name: 'Add Supplier', route: 'suppliers.create', icon: 'truck-plus' },
-          { name: 'Supplier List', route: 'suppliers.index', icon: 'truck' }
+          { name: 'Add Customer', route: 'customers.create', icon: 'user-plus', can: 'customers.write' },
+          { name: 'Customer List', route: 'customers.index', icon: 'users', can: 'customers.read' },
+          { name: 'Add Supplier', route: 'suppliers.create', icon: 'truck-plus', can: 'suppliers.write' },
+          { name: 'Supplier List', route: 'suppliers.index', icon: 'truck', can: 'suppliers.read' }
         ]
       },
       {
         name: 'Expenses',
         icon: 'cash',
         children: [
-          { name: 'Expense List', route: 'expenses.index', icon: 'list' },
-          { name: 'Categories', route: 'expense-categories.index', icon: 'tag' }
+          { name: 'Expense List', route: 'expenses.index', icon: 'list', can: 'expenses.read' },
+          { name: 'Categories', route: 'expense-categories.index', icon: 'tag', can: 'expenses.read' }
         ]
       },
-      { name: 'Purchases', route: 'purchases.index', icon: 'shopping-cart' },
-      { name: 'Inventory', route: 'inventory.index', icon: 'archive' },
-      { name: 'Sale History', route: 'sales.index', icon: 'arrow-uturn-left' },
-      { name: 'Payments', route: 'payments.index', icon: 'credit-card' },
-      { name: 'Registers', route: 'registers.index', icon: 'cash' },
+      { name: 'Purchases', route: 'purchases.index', icon: 'shopping-cart', can: 'purchases.read' },
+      { name: 'Inventory', route: 'inventory.index', icon: 'archive', can: 'inventory.read' },
+      { name: 'Sale History', route: 'sales.index', icon: 'arrow-uturn-left', can: 'sales.read' },
+      { name: 'Payments', route: 'payments.index', icon: 'credit-card', can: 'payments.read' },
+      { name: 'Registers', route: 'registers.index', icon: 'cash', can: 'registers.read' },
       {
         name: 'Reports',
         icon: 'chart-bar',
+        can: 'reports.read',
         children: [
-          { name: 'All Reports', route: 'reports.index', icon: 'chart-bar' },
-          { name: 'Sales Report', route: 'reports.sales', icon: 'trending-up' },
-          { name: 'Purchase Report', route: 'reports.purchases', icon: 'shopping-cart' },
-          { name: 'Profit & Loss', route: 'reports.profit', icon: 'currency-rupee' },
-          { name: 'Day Book', route: 'reports.day-book', icon: 'book-open' },
-          { name: 'Tax Report', route: 'reports.tax', icon: 'chart-bar' },
-          { name: 'Stock Report', route: 'reports.stock', icon: 'archive' },
-          { name: 'Inventory Valuation', route: 'reports.inventory', icon: 'archive' },
-          { name: 'Low Stock', route: 'reports.low-stock', icon: 'help-circle' },
-          { name: 'Register Report', route: 'reports.register.index', icon: 'clipboard-document-list' },
-          { name: 'Expense Report', route: 'reports.expenses', icon: 'cash' },
-          { name: 'Customer Ledger', route: 'reports.customers', icon: 'users' },
-          { name: 'Receivables Aging', route: 'reports.receivables', icon: 'dollar' },
-          { name: 'Payables Aging', route: 'reports.payables', icon: 'credit-card' },
-          { name: 'Supplier Ledger', route: 'reports.suppliers', icon: 'truck' },
-          { name: 'All Parties Ledger', route: 'reports.all-parties-ledger', icon: 'book-open' }
+          { name: 'All Reports', route: 'reports.index', icon: 'chart-bar', can: 'reports.read' },
+          { name: 'Sales Report', route: 'reports.sales', icon: 'trending-up', can: 'reports.read' },
+          { name: 'Purchase Report', route: 'reports.purchases', icon: 'shopping-cart', can: 'reports.read' },
+          { name: 'Profit & Loss', route: 'reports.profit', icon: 'currency-rupee', can: 'reports.read' },
+          { name: 'Day Book', route: 'reports.day-book', icon: 'book-open', can: 'reports.read' },
+          { name: 'Tax Report', route: 'reports.tax', icon: 'chart-bar', can: 'reports.read' },
+          { name: 'Stock Report', route: 'reports.stock', icon: 'archive', can: 'reports.read' },
+          { name: 'Inventory Valuation', route: 'reports.inventory', icon: 'archive', can: 'reports.read' },
+          { name: 'Low Stock', route: 'reports.low-stock', icon: 'help-circle', can: 'reports.read' },
+          { name: 'Register Report', route: 'reports.register.index', icon: 'clipboard-document-list', can: 'reports.read' },
+          { name: 'Expense Report', route: 'reports.expenses', icon: 'cash', can: 'reports.read' },
+          { name: 'Customer Ledger', route: 'reports.customers', icon: 'users', can: 'reports.read' },
+          { name: 'Receivables Aging', route: 'reports.receivables', icon: 'dollar', can: 'reports.read' },
+          { name: 'Payables Aging', route: 'reports.payables', icon: 'credit-card', can: 'reports.read' },
+          { name: 'Supplier Ledger', route: 'reports.suppliers', icon: 'truck', can: 'reports.read' },
+          { name: 'All Parties Ledger', route: 'reports.all-parties-ledger', icon: 'book-open', can: 'reports.read' }
         ]
       },
-      { name: 'Settings', route: 'settings', icon: 'cog' }
+      { name: 'Users', route: 'users.index', icon: 'users', can: 'users.read' },
+      { name: 'Roles & Access', route: 'roles.index', icon: 'cog', can: 'roles.read' },
+      { name: 'Settings', route: 'settings', icon: 'cog', can: 'settings.read' }
     ]
+
+    const navigation = computed(() => {
+      return allNavigation
+        .map((item) => {
+          if (item.children) {
+            const children = item.children.filter((child) => can(child.can))
+            if (!children.length) return null
+            return { ...item, children }
+          }
+          return can(item.can) ? item : null
+        })
+        .filter(Boolean)
+    })
 
     const toggleDirection = () => {
       direction.value = direction.value === 'ltr' ? 'rtl' : 'ltr'
@@ -496,6 +514,7 @@ export default {
     const handleSessionExtended = () => {}
 
     return {
+      can,
       sidebarOpen,
       sidebarCollapsed,
       sidebarPinned,

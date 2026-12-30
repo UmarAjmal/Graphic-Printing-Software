@@ -14,7 +14,9 @@ class Permission extends Model
         'slug',
         'description',
         'module',
-        'is_active'
+        'action',
+        'sort_order',
+        'is_active',
     ];
 
     protected $casts = [

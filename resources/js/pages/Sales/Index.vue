@@ -23,6 +23,7 @@
               Back to Dashboard
             </Link>
             <a
+              v-if="can('reports.write')"
               :href="route('sales.export')"
               class="icon-container icon-btn icon-btn--gradient px-6 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-3 group"
             >
@@ -197,6 +198,9 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { router, Link } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import ModernIcon from '../../components/ModernIcon.vue'
 
 const sales = ref([])

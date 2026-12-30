@@ -6,6 +6,7 @@
     >
       <template #actions>
         <UiButton
+          v-if="can('users.write')"
           @click="$inertia.get(route('users.create'))"
           variant="primary"
           class="flex items-center gap-2"
@@ -64,7 +65,7 @@
                   class="inline-flex px-2 py-1 text-xs font-semibold rounded-full"
                   :class="getRoleBadgeClass(user.role)"
                 >
-                  {{ formatRole(user.role) }}
+                  {{ user.role_name || formatRole(user.role) }}
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
@@ -73,6 +74,7 @@
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <div class="flex items-center justify-end gap-2">
                   <UiButton
+                    v-if="can('users.write')"
                     @click="$inertia.get(route('users.edit', user.id))"
                     variant="outline"
                     size="sm"
@@ -80,6 +82,7 @@
                     Edit
                   </UiButton>
                   <UiButton
+                    v-if="can('users.write')"
                     @click="confirmDelete(user)"
                     variant="danger"
                     size="sm"
@@ -172,14 +175,17 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { reactive } from 'vue'
 import { router } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import UiCard from '@/components/UiCard.vue'
 import UiButton from '@/components/UiButton.vue'
 import ModernIcon from '@/components/ModernIcon.vue'
 import UiModal from '@/components/UiModal.vue'
+
+const { can } = useCan()
 
 // Props
 const props = defineProps({

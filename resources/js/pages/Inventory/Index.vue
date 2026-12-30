@@ -21,6 +21,7 @@
             <span class="hidden sm:inline">Export Products</span>
           </a>
           <Link
+            v-if="can('inventory.write')"
             :href="route('stock-adjustments.create')"
             class="bg-yellow-500 text-white px-3 py-2 rounded-lg hover:bg-yellow-600 flex items-center justify-center gap-2 text-sm"
           >
@@ -28,6 +29,7 @@
             <span class="hidden sm:inline">Stock Adjustment</span>
           </Link>
           <Link
+            v-if="can('purchases.write')"
             :href="route('purchases.create')"
             class="bg-primary-600 text-white px-3 py-2 rounded-lg hover:bg-primary-700 flex items-center justify-center gap-2 text-sm"
           >
@@ -350,6 +352,9 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import UiCard from '@/components/UiCard.vue'

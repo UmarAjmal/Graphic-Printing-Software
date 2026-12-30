@@ -121,7 +121,7 @@
           <h3 class="text-lg font-semibold mb-4">Register Operations</h3>
           <div class="space-y-3">
             <button
-              v-if="registerStatus === 'closed'"
+              v-if="can('registers.write') && registerStatus === 'closed'"
               @click="showOpenRegisterModal = true"
               :disabled="isLoading"
               class="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
@@ -131,7 +131,7 @@
             </button>
 
             <button
-              v-if="registerStatus === 'open'"
+              v-if="can('registers.write') && registerStatus === 'open'"
               @click="showCloseRegisterModal = true"
               :disabled="isLoading"
               class="w-full bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
@@ -361,6 +361,9 @@
 <script setup>
 import { ref } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import UiCard from '@/components/UiCard.vue'

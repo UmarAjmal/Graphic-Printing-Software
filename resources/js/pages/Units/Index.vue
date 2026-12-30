@@ -14,6 +14,7 @@
             <span class="hidden sm:inline">Export</span>
           </a>
           <Link
+            v-if="can('units.write')"
             :href="route('units.create')"
             class="bg-primary-600 text-white px-3 py-2 rounded-lg hover:bg-primary-700 flex items-center justify-center gap-2 text-sm"
           >
@@ -64,6 +65,7 @@
               <Eye class="w-4 h-4" />
             </Link>
             <Link
+              v-if="can('units.write')"
               :href="route('units.edit', item.id)"
               class="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 p-1"
               title="Edit Unit"
@@ -71,6 +73,7 @@
               <Edit class="w-4 h-4" />
             </Link>
             <button
+              v-if="can('units.write')"
               @click="deleteUnit(item.id)"
               class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 p-1"
               title="Delete Unit"
@@ -87,6 +90,9 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import UiCard from '@/components/UiCard.vue'

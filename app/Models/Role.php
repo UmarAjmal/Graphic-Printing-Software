@@ -13,12 +13,20 @@ class Role extends Model
         'name',
         'slug',
         'description',
-        'is_active'
+        'is_active',
+        'is_system',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_system' => 'boolean',
     ];
+
+    public function isSystem(): bool
+    {
+        return (bool) $this->is_system
+            || in_array($this->slug, config('rbac.system_roles', ['admin']), true);
+    }
 
     /**
      * Get all users with this role

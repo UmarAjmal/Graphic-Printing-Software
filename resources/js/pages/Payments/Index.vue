@@ -11,7 +11,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Voucher Form -->
-        <div class="lg:col-span-1">
+        <div v-if="can('payments.write')" class="lg:col-span-1">
           <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             <!-- Tabs -->
             <div class="flex border-b border-gray-200">
@@ -283,6 +283,9 @@
 <script setup>
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useForm, router } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import axios from 'axios'
 import {

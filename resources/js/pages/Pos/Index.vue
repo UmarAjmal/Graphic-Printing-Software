@@ -500,8 +500,12 @@
 
           <!-- Action Buttons -->
           <div class="space-y-2 pb-20 lg:pb-0">
+            <p v-if="!can('pos.write')" class="text-sm text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/20 rounded-lg p-3">
+              You can view POS but cannot checkout. Ask an admin for POS Write access.
+            </p>
             <!-- Cash Payment Button -->
             <button
+              v-if="can('pos.write')"
               @click="processCashPayment"
               :disabled="cart.length === 0"
               class="w-full bg-green-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
@@ -514,6 +518,7 @@
             
             <!-- Credits Payment Button -->
             <button
+              v-if="can('pos.write')"
               @click="processCreditPayment"
               :disabled="cart.length === 0 || !selectedCustomer || selectedCustomer === 'walk-in'"
               class="w-full bg-orange-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-orange-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
@@ -835,6 +840,9 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import axios from 'axios'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import { formatCurrency } from '@/utils/currency'
 import ModernIcon from '@/components/ModernIcon.vue'

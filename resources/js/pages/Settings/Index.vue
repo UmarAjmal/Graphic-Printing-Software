@@ -8,7 +8,7 @@
     <!-- Settings Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <!-- Company Settings -->
-      <UiCard class="hover:shadow-md transition-shadow">
+      <UiCard v-if="can('settings.read')" class="hover:shadow-md transition-shadow">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -42,7 +42,7 @@
       </UiCard>
 
       <!-- User Management -->
-      <UiCard class="hover:shadow-md transition-shadow">
+      <UiCard v-if="can('users.read')" class="hover:shadow-md transition-shadow">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -75,8 +75,41 @@
         </div>
       </UiCard>
 
+      <UiCard v-if="can('roles.read')" class="hover:shadow-md transition-shadow">
+        <div class="p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <ModernIcon 
+                name="cog" 
+                size="lg" 
+                variant="gradient-blue"
+                class="w-12 h-12"
+              />
+            </div>
+            <div class="ml-4">
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                Roles & Access
+              </h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400">
+                Create roles and set module Read / Write
+              </p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <UiButton 
+              @click="$inertia.get(route('roles.index'))" 
+              variant="primary" 
+              size="sm"
+              class="w-full"
+            >
+              Configure
+            </UiButton>
+          </div>
+        </div>
+      </UiCard>
+
       <!-- Tax Settings -->
-      <UiCard class="hover:shadow-md transition-shadow">
+      <UiCard v-if="can('settings.read')" class="hover:shadow-md transition-shadow">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -110,7 +143,7 @@
       </UiCard>
 
       <!-- Backup & Restore -->
-      <UiCard class="hover:shadow-md transition-shadow">
+      <UiCard v-if="can('settings.read')" class="hover:shadow-md transition-shadow">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -144,7 +177,7 @@
       </UiCard>
 
       <!-- System Information -->
-      <UiCard class="hover:shadow-md transition-shadow">
+      <UiCard v-if="can('settings.read')" class="hover:shadow-md transition-shadow">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -178,7 +211,7 @@
       </UiCard>
 
       <!-- Database Cleanup -->
-      <UiCard class="hover:shadow-md transition-shadow">
+      <UiCard v-if="can('settings.write')" class="hover:shadow-md transition-shadow">
         <div class="p-6">
           <div class="flex items-center">
             <div class="flex-shrink-0">
@@ -276,6 +309,9 @@
 <script setup>
 import { ref } from 'vue'
 import { router } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import UiCard from '@/components/UiCard.vue'

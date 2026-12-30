@@ -68,7 +68,7 @@ class AuthenticatedSessionController extends Controller
             'timestamp' => $now->toDateTimeString()
         ]);
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->intended(route($user->homeRouteName()));
     }
 
     /**

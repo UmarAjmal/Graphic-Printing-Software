@@ -47,12 +47,22 @@ class User extends Authenticatable
         ];
     }
 
+    protected ?array $permissionSlugCache = null;
+
+    /**
+     * Super-admin role bypasses every permission check.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === config('rbac.super_admin_role', 'admin');
+    }
+
     /**
      * Check if user has admin role
      */
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return $this->isSuperAdmin();
     }
 
     /**
@@ -69,30 +79,6 @@ class User extends Authenticatable
     public function isAccountant(): bool
     {
         return $this->role === 'accountant';
-    }
-
-    /**
-     * Check if user can access company settings (admin only)
-     */
-    public function canManageCompany(): bool
-    {
-        return $this->isAdmin();
-    }
-
-    /**
-     * Check if user can access POS
-     */
-    public function canUsePOS(): bool
-    {
-        return $this->isAdmin() || $this->isSales();
-    }
-
-    /**
-     * Check if user can manage users
-     */
-    public function canManageUsers(): bool
-    {
-        return $this->isAdmin();
     }
 
     /**
@@ -113,6 +99,27 @@ class User extends Authenticatable
     }
 
     /**
+     * Flattened permission slugs for this request (role + extras).
+     */
+    public function permissionSlugs(): array
+    {
+        if ($this->permissionSlugCache !== null) {
+            return $this->permissionSlugCache;
+        }
+
+        if ($this->isSuperAdmin()) {
+            return $this->permissionSlugCache = ['*'];
+        }
+
+        $direct = $this->permissions()->active()->pluck('slug');
+        $fromRole = $this->roleObject
+            ? $this->roleObject->permissions()->active()->pluck('slug')
+            : collect();
+
+        return $this->permissionSlugCache = $direct->merge($fromRole)->unique()->values()->all();
+    }
+
+    /**
      * Get all permissions for user (both direct and through role)
      */
     public function getAllPermissions()
@@ -128,31 +135,33 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user has a specific permission
+     * Check if user has a specific permission.
+     * Write access also grants read on the same module.
      */
     public function hasPermission($permission): bool
     {
-        // Admin has all permissions
-        if ($this->isAdmin()) {
+        if ($this->isSuperAdmin()) {
             return true;
         }
 
-        if (is_string($permission)) {
-            // Check direct permissions
-            if ($this->permissions()->where('slug', $permission)->where('is_active', true)->exists()) {
-                return true;
-            }
+        $slug = is_string($permission) ? $permission : $permission->slug;
+        $canonical = \App\Services\Rbac\RbacSynchronizer::canonical($slug);
+        $slugs = $this->permissionSlugs();
 
-            // Check role permissions
-            if ($this->roleObject && $this->roleObject->permissions()->where('slug', $permission)->where('is_active', true)->exists()) {
-                return true;
-            }
-
-            return false;
+        if (in_array($slug, $slugs, true) || in_array($canonical, $slugs, true)) {
+            return true;
         }
 
-        // Check by permission object
-        return $this->getAllPermissions()->contains('id', $permission->id);
+        foreach ([$slug, $canonical] as $check) {
+            if (str_ends_with($check, '.read')) {
+                $write = substr($check, 0, -5).'.write';
+                if (in_array($write, $slugs, true)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -250,87 +259,130 @@ class User extends Authenticatable
      */
     public function canViewSales(): bool
     {
-        return $this->hasPermission('sales.view') || $this->isAdmin() || $this->isSales();
+        return $this->hasPermission('sales.read');
     }
 
     public function canCreateSales(): bool
     {
-        return $this->hasPermission('sales.create') || $this->isAdmin() || $this->isSales();
+        return $this->hasPermission('pos.write');
     }
 
     public function canEditSales(): bool
     {
-        return $this->hasPermission('sales.edit') || $this->isAdmin();
+        return $this->hasPermission('sales.write');
     }
 
     public function canDeleteSales(): bool
     {
-        return $this->hasPermission('sales.delete') || $this->isAdmin();
+        return $this->hasPermission('sales.write');
     }
 
     public function canViewReports(): bool
     {
-        return $this->hasPermission('reports.view') || $this->isAdmin() || $this->isAccountant();
+        return $this->hasPermission('reports.read');
     }
 
     public function canViewFinancialReports(): bool
     {
-        return $this->hasPermission('reports.financial') || $this->isAdmin() || $this->isAccountant();
+        return $this->hasPermission('reports.read');
     }
 
     public function canManageProducts(): bool
     {
-        return $this->hasPermission('products.manage') || $this->isAdmin();
+        return $this->hasPermission('products.write');
     }
 
     public function canViewProducts(): bool
     {
-        return $this->hasPermission('products.view') || $this->hasAnyPermission(['products.manage', 'sales.create']) || 
-               $this->isAdmin() || $this->isSales();
+        return $this->hasPermission('products.read');
     }
 
     public function canManageCustomers(): bool
     {
-        return $this->hasPermission('customers.manage') || $this->isAdmin() || $this->isSales();
+        return $this->hasPermission('customers.write');
     }
 
     public function canManageSuppliers(): bool
     {
-        return $this->hasPermission('suppliers.manage') || $this->isAdmin();
+        return $this->hasPermission('suppliers.write');
     }
 
     public function canManagePurchases(): bool
     {
-        return $this->hasPermission('purchases.manage') || $this->isAdmin();
+        return $this->hasPermission('purchases.write');
     }
 
     public function canViewInventory(): bool
     {
-        return $this->hasPermission('inventory.view') || $this->isAdmin() || $this->isSales();
+        return $this->hasPermission('inventory.read');
     }
 
     public function canManageInventory(): bool
     {
-        return $this->hasPermission('inventory.manage') || $this->isAdmin();
+        return $this->hasPermission('inventory.write');
     }
 
     public function canManageSettings(): bool
     {
-        return $this->hasPermission('settings.manage') || $this->isAdmin();
+        return $this->hasPermission('settings.write');
     }
 
     public function canBackupSystem(): bool
     {
-        return $this->hasPermission('system.backup') || $this->isAdmin();
+        return $this->hasPermission('settings.write');
     }
 
     public function canApproveTransactions(): bool
     {
-        return $this->hasPermission('transactions.approve') || $this->isAdmin();
+        return $this->hasPermission('payments.write');
     }
 
     public function canViewOwnSalesOnly(): bool
     {
-        return $this->isSales() && !$this->isAdmin() && !$this->hasPermission('sales.view_all');
+        return false;
+    }
+
+    public function canUsePOS(): bool
+    {
+        return $this->hasPermission('pos.read');
+    }
+
+    public function canManageUsers(): bool
+    {
+        return $this->hasPermission('users.write');
+    }
+
+    public function canManageCompany(): bool
+    {
+        return $this->hasPermission('settings.write');
+    }
+
+    /**
+     * First module this user can open after login.
+     */
+    public function homeRouteName(): string
+    {
+        $map = [
+            'dashboard.read' => 'dashboard',
+            'pos.read' => 'pos.index',
+            'sales.read' => 'sales.index',
+            'customers.read' => 'customers.index',
+            'products.read' => 'products.index',
+            'purchases.read' => 'purchases.index',
+            'inventory.read' => 'inventory.index',
+            'payments.read' => 'payments.index',
+            'reports.read' => 'reports.index',
+            'users.read' => 'users.index',
+            'roles.read' => 'roles.index',
+            'settings.read' => 'settings',
+        ];
+
+        foreach ($map as $permission => $name) {
+            if ($this->hasPermission($permission) && \Illuminate\Support\Facades\Route::has($name)) {
+                return $name;
+            }
+        }
+
+        return 'dashboard';
     }
 }

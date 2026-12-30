@@ -13,6 +13,7 @@
             Categories
           </Link>
           <button
+            v-if="can('expenses.write')"
             @click="openCreateModal"
             class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
           >
@@ -264,6 +265,9 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import { useForm, router, Link } from '@inertiajs/vue3'
+import { useCan } from '@/composables/useCan'
+
+const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import UiCard from '@/components/UiCard.vue'

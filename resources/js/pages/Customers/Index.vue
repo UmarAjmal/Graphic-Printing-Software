@@ -7,6 +7,7 @@
       <template #actions>
         <div class="flex flex-col sm:flex-row gap-2">
           <button
+            v-if="can('customers.write')"
             @click="showImportModal = true"
             class="bg-green-500 text-white px-2 sm:px-3 py-2 rounded-lg hover:bg-green-600 flex items-center justify-center gap-2 text-sm"
           >
@@ -21,6 +22,7 @@
             <span class="hidden sm:inline">Export</span>
           </a>
           <Link
+            v-if="can('customers.write')"
             :href="route('customers.create')"
             class="bg-primary-600 text-white px-3 py-2 rounded-lg hover:bg-primary-700 flex items-center justify-center gap-2 text-sm"
           >
@@ -185,6 +187,7 @@
               <Eye class="w-4 h-4" />
             </Link>
             <Link
+              v-if="can('customers.write')"
               :href="route('customers.edit', item.id)"
               class="text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-300 p-1"
               title="Edit Customer"
@@ -201,6 +204,7 @@
               </svg>
             </Link>
             <button
+              v-if="can('customers.write')"
               @click="deleteCustomer(item.id)"
               class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 p-1"
               title="Delete Customer"
@@ -239,6 +243,7 @@ import PageHeader from '@/components/PageHeader.vue'
 import UiCard from '@/components/UiCard.vue'
 import DataTable from '@/components/DataTable.vue'
 import { Plus, Eye, Edit, Trash2, Upload, Download } from 'lucide-vue-next'
+import { useCan } from '@/composables/useCan'
 import UiModal from '@/components/UiModal.vue'
 
 // Route helper
@@ -271,6 +276,7 @@ export default {
     }
   },
   setup() {
+    const { can } = useCan()
     const tableRef = ref(null)
     const fileInput = ref(null)
     const showImportModal = ref(false)
@@ -354,6 +360,7 @@ export default {
     }
     
     return {
+      can,
       tableRef,
       columns,
       filters,
