@@ -52,8 +52,8 @@ use App\Http\Controllers\PaymentController;
 Route::middleware(['auth'])->group(function () {
     
     Route::middleware(['permission:expenses.read'])->group(function () {
-        Route::resource('expense-categories', ExpenseCategoryController::class)->only(['index', 'show']);
-        Route::resource('expenses', ExpenseController::class)->only(['index', 'show']);
+        Route::resource('expense-categories', ExpenseCategoryController::class)->only(['index', 'show'])->whereNumber('expense_category');
+        Route::resource('expenses', ExpenseController::class)->only(['index', 'show'])->whereNumber('expense');
     });
     Route::middleware(['permission:expenses.write'])->group(function () {
         Route::resource('expense-categories', ExpenseCategoryController::class)->except(['index', 'show']);
@@ -106,12 +106,12 @@ Route::middleware(['auth'])->group(function () {
     
     Route::get('/categories/datatable', [CategoryController::class, 'tableData'])->middleware('permission:categories.read')->name('categories.datatable');
     Route::get('/categories/export', [CategoryController::class, 'export'])->middleware('permission:categories.read')->name('categories.export');
-    Route::resource('categories', CategoryController::class)->only(['index', 'show'])->middleware('permission:categories.read');
+    Route::resource('categories', CategoryController::class)->only(['index', 'show'])->middleware('permission:categories.read')->whereNumber('category');
     Route::resource('categories', CategoryController::class)->except(['index', 'show'])->middleware('permission:categories.write');
 
     Route::get('/units/datatable', [UnitController::class, 'tableData'])->middleware('permission:units.read')->name('units.datatable');
     Route::get('/units/export', [UnitController::class, 'export'])->middleware('permission:units.read')->name('units.export');
-    Route::resource('units', UnitController::class)->only(['index', 'show'])->middleware('permission:units.read');
+    Route::resource('units', UnitController::class)->only(['index', 'show'])->middleware('permission:units.read')->whereNumber('unit');
     Route::resource('units', UnitController::class)->except(['index', 'show'])->middleware('permission:units.write');
 
     Route::get('/products/datatable', [ProductController::class, 'tableData'])->middleware('permission:products.read')->name('products.datatable');
@@ -145,7 +145,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/purchases/{purchase}/receive', [PurchaseController::class, 'receive'])->middleware('permission:purchases.write')->name('purchases.receive');
     Route::patch('/purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])->middleware('permission:purchases.write')->name('purchases.cancel');
     Route::patch('/purchases/{purchase}/update-status', [PurchaseController::class, 'updateStatus'])->middleware('permission:purchases.write')->name('purchases.update-status');
-    Route::resource('purchases', PurchaseController::class)->only(['index', 'show'])->middleware('permission:purchases.read');
+    Route::resource('purchases', PurchaseController::class)->only(['index', 'show'])->middleware('permission:purchases.read')->whereNumber('purchase');
     Route::resource('purchases', PurchaseController::class)->except(['index', 'show'])->middleware('permission:purchases.write');
 
     Route::get('/inventory', [InventoryController::class, 'index'])->middleware('permission:inventory.read')->name('inventory.index');
