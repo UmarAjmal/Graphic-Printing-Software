@@ -76,6 +76,10 @@ class Customer extends Model
      */
     public function getBalanceAttribute()
     {
+        if (!$this->id) {
+            return (float) ($this->attributes['opening_balance'] ?? 0);
+        }
+
         return app(\App\Services\Reports\PartyLedgerService::class)
             ->customerBalanceBefore($this->id, now()->addSecond());
     }
@@ -98,13 +102,12 @@ class Customer extends Model
     }
 
     /**
-     * Get current credit used (pending payments)
+     * Amount the customer currently owes (same source as POS / ledger).
+     * Never use the stale credit_used column — it drifts from payments and OPB.
      */
     public function getCreditUsedAttribute(): float
     {
-        return (float) $this->pendingPayments()
-            ->where('settled', false)
-            ->sum('amount_due');
+        return max(0, (float) $this->balance);
     }
 
     /**
@@ -181,9 +184,10 @@ class Customer extends Model
      */
     public static function search($query)
     {
-        return static::where('name', 'like', "%{$query}%")
-            ->orWhere('phone', 'like', "%{$query}%")
-            ->orWhere('whatsapp', 'like', "%{$query}%")
-            ->orderBy('name');
+        return static::where(function ($q) use ($query) {
+            $q->where('name', 'like', "%{$query}%")
+                ->orWhere('phone', 'like', "%{$query}%")
+                ->orWhere('whatsapp', 'like', "%{$query}%");
+        })->orderBy('name');
     }
 }

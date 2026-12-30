@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use App\Models\Sale;
 use App\Exports\CustomersExport;
 use App\Imports\CustomersImport;
+use App\Services\OpeningBalanceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -60,8 +61,9 @@ class CustomerController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'nullable|email|unique:customers,email',
+            'email' => ['nullable', 'email', Rule::unique('customers', 'email')->whereNotNull('email')],
             'phone' => 'nullable|string|max:20',
+            'whatsapp' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:500',
             'city' => 'nullable|string|max:100',
             'postal_code' => 'nullable|string|max:20',
@@ -70,49 +72,33 @@ class CustomerController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        // Convert empty strings to null for optional fields
         $validated['email'] = $validated['email'] ?? null;
         $validated['phone'] = $validated['phone'] ?? null;
+        $validated['whatsapp'] = $validated['whatsapp'] ?? null;
         $validated['address'] = $validated['address'] ?? null;
         $validated['city'] = $validated['city'] ?? null;
         $validated['postal_code'] = $validated['postal_code'] ?? null;
         $validated['credit_limit'] = $validated['credit_limit'] ?? 0;
-        $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
+        $openingBalance = (float) ($validated['opening_balance'] ?? 0);
+        $validated['opening_balance'] = $openingBalance;
         $validated['notes'] = $validated['notes'] ?? null;
-        $validated['customer_type'] = 'individual'; // Set default since field is removed from form
+        $validated['customer_type'] = 'individual';
 
-        $customer = Customer::create($validated);
-
-        // Handle Opening Balance as a Credit Sale
-        if ($validated['opening_balance'] > 0) {
-            $invoiceNo = 'OPB-' . str_pad($customer->id, 5, '0', STR_PAD_LEFT);
-            
-            $sale = Sale::create([
-                'invoice_no' => $invoiceNo,
-                'customer_id' => $customer->id,
-                'user_id' => auth()->id(), // Current user created this
-                'sold_at' => now(),
-                'payment_type' => 'credit',
-                'subtotal' => $validated['opening_balance'],
-                'grand_total' => $validated['opening_balance'],
-                'paid_amount' => 0,
-                'current_balance' => -$validated['opening_balance'], // Negative means due
-                'notes' => 'Opening Balance',
-                'bill_total' => $validated['opening_balance'],
+        try {
+            DB::transaction(function () use ($validated, $openingBalance) {
+                $customer = Customer::create($validated);
+                app(OpeningBalanceService::class)->syncCustomer($customer, $openingBalance);
+            });
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Customer creation failed', [
+                'error' => $e->getMessage(),
             ]);
 
-            // Create Pending Payment record
-            \App\Models\PendingPayment::create([
-                'sale_id' => $sale->id,
-                'customer_id' => $customer->id,
-                'amount_due' => $validated['opening_balance'],
-                'amount' => $validated['opening_balance'],
-                'settled' => false,
-                'note' => 'Opening Balance',
+            return back()->withInput()->withErrors([
+                'name' => 'Error creating customer: '.$e->getMessage(),
             ]);
-            
-            // Update customer credit used
-            $customer->increment('credit_used', $validated['opening_balance']);
         }
 
         return redirect()->route('customers.index')
@@ -242,8 +228,9 @@ class CustomerController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'nullable|email|unique:customers,email,' . $customer->id,
+            'email' => ['nullable', 'email', Rule::unique('customers', 'email')->ignore($customer->id)->whereNotNull('email')],
             'phone' => 'nullable|string|max:20',
+            'whatsapp' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:500',
             'city' => 'nullable|string|max:100',
             'postal_code' => 'nullable|string|max:20',
@@ -252,121 +239,22 @@ class CustomerController extends Controller
             'notes' => 'nullable|string|max:1000',
         ]);
 
-        // Convert empty strings to null for optional fields
         $validated['email'] = $validated['email'] ?: null;
         $validated['phone'] = $validated['phone'] ?: null;
+        $validated['whatsapp'] = $validated['whatsapp'] ?? $customer->whatsapp;
         $validated['address'] = $validated['address'] ?: null;
         $validated['city'] = $validated['city'] ?: null;
         $validated['postal_code'] = $validated['postal_code'] ?: null;
         $validated['credit_limit'] = $validated['credit_limit'] ?: 0;
-        $validated['opening_balance'] = $validated['opening_balance'] ?: 0;
+        $openingBalance = (float) ($validated['opening_balance'] ?: 0);
+        $validated['opening_balance'] = $openingBalance;
         $validated['notes'] = $validated['notes'] ?: null;
-        $validated['customer_type'] = 'individual'; // Set default since field is removed from form
+        $validated['customer_type'] = 'individual';
 
-        // Handle Opening Balance Update
-        $oldOpeningBalance = $customer->opening_balance;
-        $newOpeningBalance = $validated['opening_balance'];
-
-        if ($oldOpeningBalance != $newOpeningBalance) {
-            // Find existing Opening Balance Sale
-            $invoiceNo = 'OPB-' . str_pad($customer->id, 5, '0', STR_PAD_LEFT);
-            $sale = Sale::where('invoice_no', $invoiceNo)->first();
-
-            if ($sale) {
-                // Update existing sale
-                $diff = $newOpeningBalance - $oldOpeningBalance;
-                
-                $sale->update([
-                    'subtotal' => $newOpeningBalance,
-                    'grand_total' => $newOpeningBalance,
-                    'current_balance' => -$newOpeningBalance, // Negative means due
-                    'bill_total' => $newOpeningBalance,
-                ]);
-
-                // Update Pending Payment (find and update existing one)
-                $payment = \App\Models\PendingPayment::where('sale_id', $sale->id)
-                    ->where('customer_id', $customer->id)
-                    ->first();
-                    
-                if ($payment) {
-                    $payment->update([
-                        'amount_due' => $newOpeningBalance,
-                        'amount' => $newOpeningBalance,
-                        'settled' => $newOpeningBalance <= 0, // Mark settled if balance is 0
-                    ]);
-                } elseif ($newOpeningBalance > 0) {
-                    // Create pending payment if it doesn't exist but opening balance is > 0
-                    \App\Models\PendingPayment::create([
-                        'sale_id' => $sale->id,
-                        'customer_id' => $customer->id,
-                        'amount_due' => $newOpeningBalance,
-                        'amount' => $newOpeningBalance,
-                        'settled' => false,
-                        'note' => 'Opening Balance',
-                    ]);
-                }
-
-                // Correctly update customer credit used with the difference
-                // First get current credit_used from database (excluding OPB)
-                $currentCreditUsed = \App\Models\PendingPayment::where('customer_id', $customer->id)
-                    ->where('settled', false)
-                    ->whereHas('sale', function($q) {
-                        $q->where('invoice_no', 'not like', 'OPB-%');
-                    })
-                    ->sum('amount_due');
-                
-                // Set the correct credit_used (current pending + new opening balance)
-                $customer->credit_used = $currentCreditUsed + $newOpeningBalance;
-                
-            } elseif ($newOpeningBalance > 0) {
-                // Create new sale if it didn't exist (e.g. opening balance was 0 initially)
-                $sale = Sale::create([
-                    'invoice_no' => $invoiceNo,
-                    'customer_id' => $customer->id,
-                    'user_id' => auth()->id(),
-                    'sold_at' => now(),
-                    'payment_type' => 'credit',
-                    'subtotal' => $newOpeningBalance,
-                    'grand_total' => $newOpeningBalance,
-                    'paid_amount' => 0,
-                    'current_balance' => -$newOpeningBalance,
-                    'notes' => 'Opening Balance',
-                    'bill_total' => $newOpeningBalance,
-                ]);
-
-                \App\Models\PendingPayment::create([
-                    'sale_id' => $sale->id,
-                    'customer_id' => $customer->id,
-                    'amount_due' => $newOpeningBalance,
-                    'amount' => $newOpeningBalance,
-                    'settled' => false,
-                    'note' => 'Opening Balance',
-                ]);
-
-                // Recalculate credit_used properly
-                $currentCreditUsed = \App\Models\PendingPayment::where('customer_id', $customer->id)
-                    ->where('settled', false)
-                    ->sum('amount_due');
-                    
-                $customer->credit_used = $currentCreditUsed;
-            } elseif ($newOpeningBalance == 0 && $sale) {
-                // Opening balance set to 0, delete the OPB sale and pending payment
-                $payment = \App\Models\PendingPayment::where('sale_id', $sale->id)->first();
-                if ($payment) {
-                    $payment->delete();
-                }
-                $sale->delete();
-                
-                // Recalculate credit_used
-                $currentCreditUsed = \App\Models\PendingPayment::where('customer_id', $customer->id)
-                    ->where('settled', false)
-                    ->sum('amount_due');
-                    
-                $customer->credit_used = $currentCreditUsed;
-            }
-        }
-
-        $customer->update($validated);
+        DB::transaction(function () use ($customer, $validated, $openingBalance) {
+            $customer->update($validated);
+            app(OpeningBalanceService::class)->syncCustomer($customer->fresh(), $openingBalance);
+        });
 
         return redirect()->route('customers.index')
             ->with('success', 'Customer updated successfully.');
@@ -382,7 +270,19 @@ class CustomerController extends Controller
                 ->with('error', 'Cannot delete the default Walk-in Customer.');
         }
 
-        $customer->delete();
+        $hasTrading = $customer->sales()->trading()->exists()
+            || $customer->payments()->exists()
+            || $customer->advances()->exists();
+
+        if ($hasTrading) {
+            return redirect()->route('customers.index')
+                ->with('error', 'Cannot delete a customer who has sales, payments or advances.');
+        }
+
+        DB::transaction(function () use ($customer) {
+            app(OpeningBalanceService::class)->syncCustomer($customer, 0);
+            $customer->delete();
+        });
 
         return redirect()->route('customers.index')
             ->with('success', 'Customer deleted successfully.');
@@ -479,6 +379,10 @@ class CustomerController extends Controller
                 'phone' => 'nullable|string|max:20',
                 'address' => 'nullable|string|max:500',
             ]);
+
+            $validated['customer_type'] = 'individual';
+            $validated['credit_limit'] = 0;
+            $validated['opening_balance'] = 0;
 
             $customer = Customer::create($validated);
 
@@ -664,11 +568,7 @@ class CustomerController extends Controller
                 $pendingPayment->update(['settled' => true, 'amount_due' => 0]);
             }
 
-            // Recalculate Customer Credit Used from scratch to ensure accuracy
-            $customer->credit_used = \App\Models\PendingPayment::where('customer_id', $customer->id)
-                ->where('settled', false)
-                ->sum('amount_due');
-            $customer->save();
+            // Snapshot column only — live POS/list balance comes from the ledger accessor.
         });
 
         return redirect()->route('customers.account', $customer->id)

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 
 class Purchase extends Model
@@ -76,9 +77,21 @@ class Purchase extends Model
      */
     public static function generatePurchaseNumber(): string
     {
-        $lastPurchase = static::orderBy('id', 'desc')->first();
-        $nextNumber = $lastPurchase ? (int) substr($lastPurchase->purchase_no, 4) + 1 : 1;
-        return 'PUR-' . str_pad($nextNumber, 7, '0', STR_PAD_LEFT);
+        return DB::transaction(function () {
+            $lastPurchase = static::where('purchase_no', 'like', 'PUR-%')
+                ->orderByRaw('CAST(SUBSTRING(purchase_no, 5) AS UNSIGNED) DESC')
+                ->lockForUpdate()
+                ->first();
+
+            $nextNumber = $lastPurchase ? ((int) substr($lastPurchase->purchase_no, 4) + 1) : 1;
+
+            do {
+                $purchaseNo = 'PUR-'.str_pad((string) $nextNumber, 7, '0', STR_PAD_LEFT);
+                $nextNumber++;
+            } while (static::where('purchase_no', $purchaseNo)->exists());
+
+            return $purchaseNo;
+        });
     }
 
     public function scopeNotCancelled($query)

@@ -56,6 +56,10 @@ class Supplier extends Model
      */
     public function getBalanceAttribute()
     {
+        if (!$this->id) {
+            return (float) ($this->attributes['opening_balance'] ?? 0);
+        }
+
         return app(\App\Services\Reports\PartyLedgerService::class)
             ->supplierBalanceBefore($this->id, now()->addSecond());
     }

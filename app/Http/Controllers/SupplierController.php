@@ -4,13 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Supplier;
 use App\Models\Purchase;
+use App\Models\Payment;
 use App\Exports\SuppliersExport;
 use App\Imports\SuppliersImport;
+use App\Services\OpeningBalanceService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
 class SupplierController extends Controller
@@ -41,38 +46,21 @@ class SupplierController extends Controller
                 'name' => 'required|string|max:255|unique:suppliers,name',
                 'phone' => 'nullable|string|max:20',
                 'whatsapp' => 'nullable|string|max:20',
-                'email' => 'nullable|email|unique:suppliers,email',
+                'email' => ['nullable', 'email', Rule::unique('suppliers', 'email')->whereNotNull('email')],
                 'address' => 'nullable|string|max:500',
                 'contact_person' => 'nullable|string|max:255',
                 'opening_balance' => 'nullable|numeric|min:0',
             ]);
 
-            $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
-            $supplier = Supplier::create($validated);
+            $validated['email'] = $validated['email'] ?? null;
+            $validated['is_active'] = true;
+            $openingBalance = (float) ($validated['opening_balance'] ?? 0);
+            $validated['opening_balance'] = $openingBalance;
 
-            // Create dummy purchase for opening balance
-            if ($validated['opening_balance'] > 0) {
-                $dummyPurchase = Purchase::create([
-                    'purchase_no' => 'OPB-' . $supplier->id,
-                    'supplier_id' => $supplier->id,
-                    'user_id' => auth()->id(),
-                    'purchased_at' => now(),
-                    'subtotal' => $validated['opening_balance'],
-                    'discount_total' => 0,
-                    'tax_total' => 0,
-                    'other_charges' => 0,
-                    'grand_total' => $validated['opening_balance'],
-                    'notes' => 'Opening Balance',
-                ]);
-
-                // Create pending payment record
-                \App\Models\PendingPayment::create([
-                    'purchase_id' => $dummyPurchase->id,
-                    'supplier_id' => $supplier->id,
-                    'amount_due' => $validated['opening_balance'],
-                    'settled' => false,
-                ]);
-            }
+            DB::transaction(function () use ($validated, $openingBalance) {
+                $supplier = Supplier::create($validated);
+                app(OpeningBalanceService::class)->syncSupplier($supplier, $openingBalance);
+            });
 
             return redirect()->route('suppliers.index')
                 ->with('success', 'Supplier created successfully.');
@@ -126,65 +114,20 @@ class SupplierController extends Controller
             'name' => 'required|string|max:255|unique:suppliers,name,' . $supplier->id,
             'phone' => 'nullable|string|max:20',
             'whatsapp' => 'nullable|string|max:20',
-            'email' => 'nullable|email|unique:suppliers,email,' . $supplier->id,
+            'email' => ['nullable', 'email', Rule::unique('suppliers', 'email')->ignore($supplier->id)->whereNotNull('email')],
             'address' => 'nullable|string|max:500',
             'contact_person' => 'nullable|string|max:255',
             'opening_balance' => 'nullable|numeric|min:0',
         ]);
 
-        $validated['opening_balance'] = $validated['opening_balance'] ?? 0;
-        $oldOpeningBalance = $supplier->opening_balance;
-        $newOpeningBalance = $validated['opening_balance'];
+        $validated['email'] = $validated['email'] ?? null;
+        $openingBalance = (float) ($validated['opening_balance'] ?? 0);
+        $validated['opening_balance'] = $openingBalance;
 
-        $supplier->update($validated);
-
-        // Handle opening balance changes
-        if ($oldOpeningBalance != $newOpeningBalance) {
-            // Find dummy purchase
-            $dummyPurchase = Purchase::where('supplier_id', $supplier->id)
-                ->where('purchase_no', 'OPB-' . $supplier->id)
-                ->first();
-
-            if ($dummyPurchase) {
-                // Update existing dummy purchase
-                $dummyPurchase->update([
-                    'grand_total' => $newOpeningBalance,
-                ]);
-
-                // Update pending payment
-                $pendingPayment = \App\Models\PendingPayment::where('purchase_id', $dummyPurchase->id)->first();
-                if ($pendingPayment) {
-                    $pendingPayment->update(['amount_due' => $newOpeningBalance]);
-                }
-
-                // Delete if balance is 0
-                if ($newOpeningBalance == 0) {
-                    $pendingPayment?->delete();
-                    $dummyPurchase->delete();
-                }
-            } elseif ($newOpeningBalance > 0) {
-                // Create new dummy purchase
-                $dummyPurchase = Purchase::create([
-                    'purchase_no' => 'OPB-' . $supplier->id,
-                    'supplier_id' => $supplier->id,
-                    'user_id' => auth()->id(),
-                    'purchased_at' => now(),
-                    'subtotal' => $newOpeningBalance,
-                    'discount_total' => 0,
-                    'tax_total' => 0,
-                    'other_charges' => 0,
-                    'grand_total' => $newOpeningBalance,
-                    'notes' => 'Opening Balance',
-                ]);
-
-                \App\Models\PendingPayment::create([
-                    'purchase_id' => $dummyPurchase->id,
-                    'supplier_id' => $supplier->id,
-                    'amount_due' => $newOpeningBalance,
-                    'settled' => false,
-                ]);
-            }
-        }
+        DB::transaction(function () use ($supplier, $validated, $openingBalance) {
+            $supplier->update($validated);
+            app(OpeningBalanceService::class)->syncSupplier($supplier->fresh(), $openingBalance);
+        });
 
         return redirect()->route('suppliers.index')
             ->with('success', 'Supplier updated successfully.');
@@ -195,13 +138,18 @@ class SupplierController extends Controller
      */
     public function destroy(Supplier $supplier): RedirectResponse
     {
-        // Check if supplier has purchases
-        if ($supplier->purchases()->count() > 0) {
+        $hasTrading = $supplier->purchases()->trading()->exists()
+            || $supplier->payments()->exists();
+
+        if ($hasTrading) {
             return redirect()->route('suppliers.index')
-                ->with('error', 'Cannot delete supplier with existing purchases.');
+                ->with('error', 'Cannot delete a supplier who has purchases or payments.');
         }
 
-        $supplier->delete();
+        DB::transaction(function () use ($supplier) {
+            app(OpeningBalanceService::class)->syncSupplier($supplier, 0);
+            $supplier->delete();
+        });
 
         return redirect()->route('suppliers.index')
             ->with('success', 'Supplier deleted successfully.');
@@ -359,16 +307,28 @@ class SupplierController extends Controller
             'note' => 'nullable|string'
         ]);
 
-        \App\Models\PendingPayment::create([
-            'supplier_id' => $supplier->id,
-            'amount' => $validated['amount'],
-            'amount_due' => 0,
-            'is_prepayment' => true,
-            'note' => $validated['note'],
-            'created_at' => $validated['date'], // Use provided date
-            'payment_method' => 'cash', // Default to cash for now
-            'settled' => false
-        ]);
+        DB::transaction(function () use ($supplier, $validated) {
+            \App\Models\PendingPayment::create([
+                'supplier_id' => $supplier->id,
+                'amount' => $validated['amount'],
+                'amount_due' => 0,
+                'is_prepayment' => true,
+                'note' => $validated['note'],
+                'created_at' => $validated['date'],
+                'payment_method' => 'cash',
+                'settled' => false,
+            ]);
+
+            Payment::create([
+                'supplier_id' => $supplier->id,
+                'type' => 'paid',
+                'amount' => $validated['amount'],
+                'payment_date' => $validated['date'],
+                'payment_method' => 'cash',
+                'note' => $validated['note'] ? 'Prepayment - '.$validated['note'] : 'Supplier prepayment',
+                'user_id' => Auth::id(),
+            ]);
+        });
 
         return back()->with('success', 'Prepayment added successfully.');
     }
@@ -400,18 +360,30 @@ class SupplierController extends Controller
             return back()->withErrors(['amount' => 'Payment amount cannot exceed remaining balance.']);
         }
 
-        // Create payment record
-        \App\Models\PendingPayment::create([
-            'supplier_id' => $supplier->id,
-            'purchase_id' => $purchase->id,
-            'amount' => $validated['amount'],
-            'amount_due' => 0,
-            'is_prepayment' => false,
-            'note' => $validated['note'],
-            'created_at' => $validated['payment_date'],
-            'payment_method' => 'cash',
-            'settled' => true
-        ]);
+        DB::transaction(function () use ($supplier, $purchase, $validated) {
+            \App\Models\PendingPayment::create([
+                'supplier_id' => $supplier->id,
+                'purchase_id' => $purchase->id,
+                'amount' => $validated['amount'],
+                'amount_due' => 0,
+                'is_prepayment' => false,
+                'note' => $validated['note'],
+                'created_at' => $validated['payment_date'],
+                'payment_method' => 'cash',
+                'settled' => true,
+            ]);
+
+            Payment::create([
+                'supplier_id' => $supplier->id,
+                'purchase_id' => $purchase->id,
+                'type' => 'paid',
+                'amount' => $validated['amount'],
+                'payment_date' => $validated['payment_date'],
+                'payment_method' => 'cash',
+                'note' => $validated['note'] ?? ('Payment for '.$purchase->purchase_no),
+                'user_id' => Auth::id(),
+            ]);
+        });
 
         return back()->with('success', 'Payment recorded successfully.');
     }
