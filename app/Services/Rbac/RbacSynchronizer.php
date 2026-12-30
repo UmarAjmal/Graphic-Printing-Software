@@ -88,6 +88,9 @@ class RbacSynchronizer
                     'updated_at' => now(),
                 ]);
             }
+
+            DB::table('role_permissions')->where('permission_id', $oldId)->delete();
+            DB::table('user_permissions')->where('permission_id', $oldId)->delete();
         }
     }
 
@@ -121,11 +124,7 @@ class RbacSynchronizer
             }
 
             $ids = Permission::query()->whereIn('slug', $wanted)->pluck('id')->all();
-            if ($role->permissions()->count() === 0) {
-                $role->permissions()->sync($ids);
-            } else {
-                $role->permissions()->syncWithoutDetaching($ids);
-            }
+            $role->permissions()->sync($ids);
         }
     }
 }
