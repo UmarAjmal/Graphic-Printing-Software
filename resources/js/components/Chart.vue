@@ -5,7 +5,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { ref, onMounted, onUnmounted, watch, toRaw } from 'vue'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -69,6 +69,25 @@ const props = defineProps({
 const chartCanvas = ref(null)
 let chartInstance = null
 
+const cloneChartData = (raw) => {
+  const plain = toRaw(raw)
+  if (!plain || typeof plain !== 'object') return plain
+  return {
+    ...plain,
+    labels: Array.isArray(plain.labels) ? [...plain.labels] : plain.labels,
+    datasets: Array.isArray(plain.datasets)
+      ? plain.datasets.map((ds) => {
+          const d = toRaw(ds)
+          return {
+            ...d,
+            data: Array.isArray(d.data) ? [...d.data] : d.data,
+            backgroundColor: Array.isArray(d.backgroundColor) ? [...d.backgroundColor] : d.backgroundColor,
+          }
+        })
+      : [],
+  }
+}
+
 const createChart = () => {
   if (chartInstance) {
     chartInstance.destroy()
@@ -77,7 +96,7 @@ const createChart = () => {
   if (chartCanvas.value) {
     chartInstance = new ChartJS(chartCanvas.value, {
       type: props.type,
-      data: props.data,
+      data: cloneChartData(props.data),
       options: {
         responsive: true,
         maintainAspectRatio: false,
@@ -89,7 +108,7 @@ const createChart = () => {
 
 const updateChart = () => {
   if (chartInstance) {
-    chartInstance.data = props.data
+    chartInstance.data = cloneChartData(props.data)
     chartInstance.update()
   }
 }

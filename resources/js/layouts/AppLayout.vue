@@ -294,7 +294,9 @@ export default {
     const pageLoading = ref(false)
     const userMenuOpen = ref(false)
     const refreshing = ref(false)
-    const isDesktopShell = ref(false)
+    const isDesktopShell = ref(
+      typeof window !== 'undefined' ? window.innerWidth >= SHELL_BREAKPOINT : false
+    )
     let sidebarLeaveTimer = null
 
     const sidebarCollapsed = computed(() => !sidebarPinned.value && !sidebarHover.value)

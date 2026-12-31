@@ -231,8 +231,8 @@ class DashboardController extends Controller
                 ->where('p.status', '!=', 'cancelled')
                 ->where('p.purchase_no', 'not like', 'OPB-%')
                 ->whereBetween('p.purchased_at', [$start, $end])
-                ->selectRaw('COALESCE(pr.name, "Item") as name, SUM(pi.quantity) as qty, SUM(pi.line_total) as amount')
-                ->groupBy(DB::raw('COALESCE(pr.name, "Item")'))
+                ->selectRaw("COALESCE(pr.name, 'Item') as name, SUM(pi.quantity) as qty, SUM(pi.line_total) as amount")
+                ->groupBy(DB::raw("COALESCE(pr.name, 'Item')"))
                 ->orderByDesc('amount')
                 ->limit(50)
                 ->get();
@@ -303,8 +303,8 @@ class DashboardController extends Controller
             ->where('s.customer_id', $customer->id)
             ->where('s.invoice_no', 'not like', 'OPB-%')
             ->whereBetween('s.sold_at', [$start, $end])
-            ->selectRaw('COALESCE(p.name, si.description, "Item") as name, SUM(si.quantity) as qty, SUM(si.line_total) as amount')
-            ->groupBy(DB::raw('COALESCE(p.name, si.description, "Item")'))
+            ->selectRaw("COALESCE(p.name, si.description, 'Item') as name, SUM(si.quantity) as qty, SUM(si.line_total) as amount")
+            ->groupBy(DB::raw("COALESCE(p.name, si.description, 'Item')"))
             ->orderByDesc('amount')
             ->limit(50)
             ->get();
@@ -407,7 +407,7 @@ class DashboardController extends Controller
         $till = (float) Sale::query()
             ->trading()
             ->soldBetween($start, $end)
-            ->sum(DB::raw('paid_amount - advance_used'));
+            ->sum(DB::raw('COALESCE(paid_amount, 0) - COALESCE(advance_used, 0)'));
 
         $credit = 0;
         if (DB::getSchemaBuilder()->hasTable('customer_credit_payments')) {

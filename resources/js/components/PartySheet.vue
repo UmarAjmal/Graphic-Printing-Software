@@ -1,6 +1,6 @@
 <template>
-  <Teleport to="#app-stage-overlay">
-    <div v-if="open" class="party-sheet" @keydown.esc="close">
+  <Teleport v-if="open && teleportTarget" :to="teleportTarget">
+    <div class="party-sheet" @keydown.esc="close">
       <div class="party-sheet__mask" @click="close" />
       <aside ref="panelRef" class="party-sheet__panel" role="dialog" aria-modal="true" tabindex="-1">
         <header class="party-sheet__head">
@@ -195,7 +195,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import axios from 'axios'
 import { formatCurrency } from '@/utils/currency'
@@ -216,8 +216,14 @@ const shareHint = ref('')
 const error = ref('')
 const sheet = ref(null)
 const panelRef = ref(null)
+const teleportTarget = ref(null)
 const page = ref(1)
 const perPage = ref(10)
+
+const resolveTarget = () => {
+  if (typeof document === 'undefined') return
+  teleportTarget.value = document.getElementById('app-stage-overlay') || document.body
+}
 
 const close = () => emit('close')
 const visit = (url) => router.visit(url)
@@ -399,6 +405,8 @@ const sendWhatsApp = async () => {
 
 const load = async () => {
   if (!props.open || !props.partyId) return
+  await nextTick()
+  resolveTarget()
   loading.value = true
   error.value = ''
   shareHint.value = ''
@@ -423,9 +431,24 @@ const load = async () => {
   }
 }
 
+watch(() => props.open, async (isOpen) => {
+  if (isOpen) {
+    await nextTick()
+    resolveTarget()
+  }
+})
+
 watch(() => [props.open, props.partyId, props.type, props.period?.key, props.period?.from, props.period?.to], load)
 
+const onResize = () => nextTick(resolveTarget)
+
+onMounted(() => {
+  nextTick(resolveTarget)
+  window.addEventListener('resize', onResize)
+})
+
 onUnmounted(() => {
+  window.removeEventListener('resize', onResize)
   shareHint.value = ''
 })
 </script>

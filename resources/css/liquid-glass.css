@@ -1888,3 +1888,46 @@ kbd,
 .dark .dash__stat strong {
   color: #e8f6f7;
 }
+
+.dark .dash__stat {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.dark .dash__stat span {
+  color: #9cb3bd;
+}
+
+.dark .dash__period button,
+.dark .dash__toggle button {
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dark .dash__period button.is-on,
+.dark .dash__toggle button.is-on {
+  background: #1a6569;
+  color: #fff;
+}
+
+.app-shell-desktop__icon-btn svg,
+.app-layout-mobile__header .mobile-icon-btn svg {
+  fill: none;
+}
+
+.app-layout-mobile__brand span {
+  color: #ffffff;
+}
+
+.app-layout-mobile__main > div > .dash h1 {
+  color: #f4feff;
+}
+
+.app-layout-mobile__main > div > .dash .dash__period button {
+  color: #e8f4f5;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.app-layout-mobile__main > div > .dash .dash__period button.is-on {
+  background: #f97316;
+  color: #ffffff;
+}

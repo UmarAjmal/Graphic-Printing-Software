@@ -35,8 +35,8 @@
         <p class="text-[0.68rem] uppercase tracking-wide text-[#5c7380]">{{ kpi.title }}</p>
         <p class="text-[1.15rem] font-semibold text-[#1c404a] dark:text-[#e8f6f7]">{{ kpi.value }}</p>
         <p class="text-[0.68rem] mt-1">
-          <span :class="kpi.trend === 'up' ? 'text-green-700' : 'text-red-700'">{{ kpi.change }}</span>
-          <span class="text-[#5c7380]"> {{ kpi.compare }}</span>
+          <span class="mr-1" :class="kpi.trend === 'up' ? 'text-green-700' : 'text-red-700'">{{ kpi.change }}</span>
+          <span class="text-[#5c7380]">{{ kpi.compare }}</span>
         </p>
       </UiCard>
     </div>
