@@ -65,6 +65,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/api/dashboard/data', [DashboardController::class, 'getData'])->name('api.dashboard.data');
         Route::get('/api/dashboard/parties', [DashboardController::class, 'parties'])->name('api.dashboard.parties');
+        Route::get('/api/dashboard/party/{type}/{id}/pdf', [DashboardController::class, 'partySheetPdf'])->name('api.dashboard.party.pdf');
         Route::get('/api/dashboard/party/{type}/{id}', [DashboardController::class, 'partySheet'])->name('api.dashboard.party');
     });
 

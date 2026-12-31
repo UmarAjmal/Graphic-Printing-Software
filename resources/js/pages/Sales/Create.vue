@@ -1,7 +1,7 @@
 <template>
   <div>
-  <div class="sale-page">
-    <div v-if="quotation" class="sale-page__banner">
+  <div class="sale-page sale-page--pos">
+    <div v-if="quotation" class="sale-page__banner sale-page__banner--info">
       <div>
         <p class="font-semibold">Make Sale from {{ quotation.quotation_no }}</p>
         <p class="opacity-90">

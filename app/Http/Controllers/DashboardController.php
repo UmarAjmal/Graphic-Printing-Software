@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CompanySetting;
 use App\Models\Customer;
 use App\Models\CustomerCreditPayment;
 use App\Models\Expense;
@@ -12,6 +13,7 @@ use App\Models\Sale;
 use App\Models\SaleReturn;
 use App\Models\Supplier;
 use App\Services\Reports\PartyLedgerService;
+use App\Services\Reports\PdfRenderer;
 use App\Services\Reports\ProfitReportService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -162,6 +164,36 @@ class DashboardController extends Controller
 
     public function partySheet(Request $request, string $type, int $id)
     {
+        return response()->json($this->partySheetPayload($request, $type, $id));
+    }
+
+    public function partySheetPdf(Request $request, string $type, int $id)
+    {
+        $tab = $request->get('tab', 'docs');
+        if (! in_array($tab, ['docs', 'ledger', 'items', 'details'], true)) {
+            $tab = 'docs';
+        }
+
+        $sheet = $this->partySheetPayload($request, $type, $id);
+        $labels = [
+            'docs' => $type === 'supplier' ? 'Purchases' : 'Sales',
+            'ledger' => 'Party_Ledger',
+            'items' => 'Item_Wise_Report',
+            'details' => 'Party_Details',
+        ];
+        $safeName = preg_replace('/[^A-Za-z0-9\-_]+/', '_', (string) ($sheet['party']['name'] ?? 'party')) ?: 'party';
+        $filename = $safeName.'_'.$labels[$tab].'_'.$sheet['period']['from'].'_'.$sheet['period']['to'].'.pdf';
+
+        return PdfRenderer::download('reports.party-sheet-pdf', [
+            'sheet' => $sheet,
+            'tab' => $tab,
+            'title' => str_replace('_', ' ', $labels[$tab]),
+            'company' => CompanySetting::first(),
+        ], $filename, $tab === 'details' ? 'portrait' : 'landscape');
+    }
+
+    private function partySheetPayload(Request $request, string $type, int $id): array
+    {
         [$start, $end] = $this->resolvePeriod($request);
         $ledgers = app(PartyLedgerService::class);
 
@@ -205,12 +237,13 @@ class DashboardController extends Controller
                 ->limit(50)
                 ->get();
 
-            return response()->json([
+            return [
                 'type' => 'supplier',
                 'party' => [
                     'id' => $supplier->id,
                     'name' => $supplier->name,
                     'phone' => $supplier->phone,
+                    'whatsapp' => $supplier->whatsapp,
                     'email' => $supplier->email,
                     'address' => $supplier->address,
                     'contact_person' => $supplier->contact_person,
@@ -244,8 +277,12 @@ class DashboardController extends Controller
                     'credit' => (float) ($row['payment'] ?? 0) + (float) ($row['prepayment'] ?? 0),
                     'balance' => (float) ($row['balance'] ?? 0),
                 ])->values(),
-                'items' => $items,
-            ]);
+                'items' => $items->map(fn ($row) => [
+                    'name' => $row->name,
+                    'qty' => (float) $row->qty,
+                    'amount' => (float) $row->amount,
+                ])->values(),
+            ];
         }
 
         $customer = Customer::findOrFail($id);
@@ -272,12 +309,13 @@ class DashboardController extends Controller
             ->limit(50)
             ->get();
 
-        return response()->json([
+        return [
             'type' => 'customer',
             'party' => [
                 'id' => $customer->id,
                 'name' => $customer->name,
                 'phone' => $customer->phone,
+                'whatsapp' => $customer->whatsapp,
                 'email' => $customer->email,
                 'address' => $customer->address,
                 'city' => $customer->city,
@@ -307,8 +345,12 @@ class DashboardController extends Controller
                 'credit' => (float) ($row['credit'] ?? 0),
                 'balance' => (float) ($row['balance'] ?? 0),
             ])->values(),
-            'items' => $items,
-        ]);
+            'items' => $items->map(fn ($row) => [
+                'name' => $row->name,
+                'qty' => (float) $row->qty,
+                'amount' => (float) $row->amount,
+            ])->values(),
+        ];
     }
 
     private function resolvePeriod(Request $request): array

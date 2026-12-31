@@ -127,6 +127,7 @@
           <main class="app-shell-desktop__stage-scroll" :class="{ 'is-loading': pageLoading }">
             <slot />
           </main>
+          <div id="app-stage-overlay" class="app-stage-overlay" />
         </div>
       </div>
     </div>
@@ -235,6 +236,7 @@
         <div class="max-w-7xl mx-auto px-2 sm:px-4">
           <slot />
         </div>
+        <div id="app-stage-overlay" class="app-stage-overlay" />
       </main>
     </div>
 

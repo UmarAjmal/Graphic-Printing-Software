@@ -1,13 +1,13 @@
 <template>
   <div>
-  <div class="sale-page">
-    <div v-if="editQuotation" class="sale-page__banner">
+  <div class="sale-page sale-page--quote">
+    <div v-if="editQuotation" class="sale-page__banner sale-page__banner--info">
       <div>
         <p class="font-semibold">Editing quotation {{ editQuotation.quotation_no }}</p>
         <p class="opacity-90">Saving a quotation does not deduct stock or record payment.</p>
       </div>
     </div>
-    <div v-else class="sale-page__banner" style="background: rgba(28,64,74,0.08);">
+    <div v-else class="sale-page__banner sale-page__banner--info">
       <div>
         <p class="font-semibold">Add Quotation</p>
         <p class="opacity-90">Stock and payment stay unchanged until this quote is converted with Make Sale.</p>
@@ -365,8 +365,7 @@
             type="button"
             data-kbd-action="global.print"
             @click="printPdf"
-            class="sale-page__pay-btn"
-            style="background: #1a6569;"
+            class="sale-page__pay-btn sale-page__pay-btn--teal"
           >
             PDF Bill
           </button>
