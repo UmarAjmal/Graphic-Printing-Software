@@ -421,8 +421,6 @@ export default {
           { name: 'All Parties Ledger', route: 'reports.all-parties-ledger', icon: 'book-open', can: 'reports.read' }
         ]
       },
-      { name: 'Users', route: 'users.index', icon: 'users', can: 'users.read' },
-      { name: 'Roles & Access', route: 'roles.index', icon: 'cog', can: 'roles.read' },
       { name: 'Settings', route: 'settings', icon: 'cog', can: 'settings.read' }
     ]
 
