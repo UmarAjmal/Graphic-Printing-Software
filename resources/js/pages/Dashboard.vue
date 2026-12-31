@@ -14,8 +14,8 @@
             @click="setPeriod(opt.key)"
           >{{ opt.label }}</button>
           <div v-if="period.key === 'range'" class="dash__range">
-            <input type="date" v-model="period.from" @change="fetchAll" />
-            <input type="date" v-model="period.to" @change="fetchAll" />
+            <input type="date" v-model="period.from" @change="onRangeChange" />
+            <input type="date" v-model="period.to" @change="onRangeChange" />
           </div>
         </div>
       </template>
@@ -45,9 +45,15 @@
       <template #header>
         <div class="flex items-center justify-between gap-3 w-full">
           <h3 class="text-[0.92rem] font-semibold text-[#1c404a] dark:text-[#e8f6f7]">Sales Overview</h3>
+          <span v-if="periodBadge" class="text-[0.7rem] font-medium text-[#5c7380] dark:text-[#9cb3bd]">
+            {{ periodBadge }}
+          </span>
         </div>
       </template>
-      <div v-if="dashboardData.profit" class="dash__mix">
+      <div v-if="loading" class="dash__mix">
+        <div class="dash__stat h-12 animate-pulse" v-for="n in 7" :key="n" />
+      </div>
+      <div v-else-if="dashboardData.profit" class="dash__mix">
         <div class="dash__stat" v-for="item in profitTiles" :key="item.label">
           <span>{{ item.label }}</span>
           <strong>{{ formatCurrency(item.value) }}</strong>
@@ -65,8 +71,9 @@
           />
         </div>
         <div class="h-64">
+          <div v-if="loading" class="h-full flex items-center justify-center text-[#5c7380]">Loading…</div>
           <Chart
-            v-if="dashboardData.profit?.mix"
+            v-else-if="dashboardData.profit?.mix"
             type="doughnut"
             :data="dashboardData.profit.mix"
             :options="mixChartOptions"
@@ -162,7 +169,14 @@ export default {
     const parties = ref([])
     const sheetOpen = ref(false)
     const sheetId = ref(null)
-    const today = new Date().toISOString().slice(0, 10)
+    const localToday = () => {
+      const d = new Date()
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${y}-${m}-${day}`
+    }
+    const today = localToday()
     const period = reactive({ key: 'today', from: today, to: today })
 
     const periodOptions = [
@@ -173,9 +187,16 @@ export default {
     ]
 
     const dashboardData = reactive({
+      period: null,
       kpis: [],
       profit: null,
       lowStockCount: 0,
+    })
+
+    const periodBadge = computed(() => {
+      const p = dashboardData.period
+      if (!p) return ''
+      return p.from === p.to ? p.from : `${p.from} – ${p.to}`
     })
 
     const profitTiles = computed(() => {
@@ -202,12 +223,6 @@ export default {
       scales: {
         x: { stacked: true, grid: { display: false } },
         y: { stacked: true, beginAtZero: true, ticks: { callback: moneyTick } },
-        y1: {
-          position: 'right',
-          beginAtZero: true,
-          grid: { drawOnChartArea: false },
-          ticks: { callback: moneyTick },
-        },
       },
     }
 
@@ -226,38 +241,61 @@ export default {
       to: period.to,
     })
 
+    let dashReqId = 0
+    let partiesReqId = 0
+
     const fetchDashboardData = async () => {
+      const reqId = ++dashReqId
       loading.value = true
       try {
         const { data } = await axios.get(route('api.dashboard.data'), { params: params() })
+        if (reqId !== dashReqId) return
+        dashboardData.period = data.period || null
+        if (data.period && period.key !== 'range') {
+          period.from = data.period.from
+          period.to = data.period.to
+        }
         dashboardData.kpis = data.kpis || []
         dashboardData.profit = data.profit
         dashboardData.lowStockCount = data.lowStockCount || 0
       } catch (e) {
+        if (reqId !== dashReqId) return
         dashboardData.kpis = []
         dashboardData.profit = null
       } finally {
-        loading.value = false
+        if (reqId === dashReqId) {
+          loading.value = false
+        }
       }
     }
 
     const fetchParties = async () => {
+      const reqId = ++partiesReqId
       partiesLoading.value = true
       try {
         const { data } = await axios.get(route('api.dashboard.parties'), {
           params: { ...params(), type: partyType.value },
         })
+        if (reqId !== partiesReqId) return
         parties.value = data.rows || []
       } catch (e) {
+        if (reqId !== partiesReqId) return
         parties.value = []
       } finally {
-        partiesLoading.value = false
+        if (reqId === partiesReqId) {
+          partiesLoading.value = false
+        }
       }
     }
 
     const fetchAll = () => {
       fetchDashboardData()
       fetchParties()
+    }
+
+    const onRangeChange = () => {
+      if (!period.from || !period.to) return
+      fetchAll()
     }
 
     const setPeriod = (key) => {
@@ -289,6 +327,7 @@ export default {
       loading,
       partiesLoading,
       period,
+      periodBadge,
       periodOptions,
       dashboardData,
       profitTiles,
@@ -302,6 +341,7 @@ export default {
       setPartyType,
       openSheet,
       fetchAll,
+      onRangeChange,
       fetchDashboardData,
       router,
       formatCurrency,

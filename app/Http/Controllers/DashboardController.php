@@ -397,7 +397,7 @@ class DashboardController extends Controller
         $returns = (float) SaleReturn::query()
             ->whereBetween('returned_at', [$start, $end])
             ->whereHas('sale', fn ($q) => $q->trading())
-            ->sum('grand_total');
+            ->sum(DB::raw('ABS(grand_total)'));
 
         return $sales - $returns;
     }
@@ -440,8 +440,7 @@ class DashboardController extends Controller
             ->soldBetween($start, $end)
             ->selectRaw("DATE(sold_at) as date, COALESCE(payment_type, 'cash') as payment_type, SUM(bill_total) as total")
             ->groupBy('date', 'payment_type')
-            ->get()
-            ->groupBy('date');
+            ->get();
 
         $days = max(1, $start->copy()->startOfDay()->diffInDays($end->copy()->startOfDay()) + 1);
         $labels = [];
@@ -450,20 +449,45 @@ class DashboardController extends Controller
         $bank = [];
         $gross = [];
         $net = [];
-        $profitMap = collect($profitByDate)->keyBy('date');
 
-        $cursor = $start->copy()->startOfDay();
-        $limit = min($days, 62);
-        for ($i = 0; $i < $limit; $i++) {
-            $key = $cursor->toDateString();
-            $labels[] = $cursor->format($days <= 14 ? 'M j' : 'd M');
-            $dayRows = $mixByDate->get($key, collect());
-            $cash[] = (float) optional($dayRows->firstWhere('payment_type', 'cash'))->total;
-            $credit[] = (float) optional($dayRows->firstWhere('payment_type', 'credit'))->total;
-            $bank[] = (float) optional($dayRows->firstWhere('payment_type', 'bank'))->total;
-            $gross[] = (float) ($profitMap[$key]['sales'] ?? 0);
-            $net[] = (float) ($profitMap[$key]['profit'] ?? 0);
-            $cursor->addDay();
+        if ($days > 62) {
+            $mixByMonth = $mixByDate->groupBy(fn ($row) => substr((string) $row->date, 0, 7));
+            $profitByMonth = collect($profitByDate)->groupBy(fn ($row) => substr((string) $row['date'], 0, 7));
+            $cursor = $start->copy()->startOfMonth();
+            $endMonth = $end->copy()->startOfMonth();
+
+            while ($cursor->lte($endMonth)) {
+                $ym = $cursor->format('Y-m');
+                $labels[] = $cursor->format('M Y');
+                $mRows = $mixByMonth->get($ym, collect());
+                $c = (float) $mRows->where('payment_type', 'cash')->sum('total');
+                $cr = (float) $mRows->where('payment_type', 'credit')->sum('total');
+                $b = (float) $mRows->where('payment_type', 'bank')->sum('total');
+                $cash[] = $c;
+                $credit[] = $cr;
+                $bank[] = $b;
+                $gross[] = $c + $cr + $b;
+                $net[] = (float) $profitByMonth->get($ym, collect())->sum('profit');
+                $cursor->addMonth();
+            }
+        } else {
+            $mixByDay = $mixByDate->groupBy('date');
+            $profitMap = collect($profitByDate)->keyBy('date');
+            $cursor = $start->copy()->startOfDay();
+            for ($i = 0; $i < $days; $i++) {
+                $key = $cursor->toDateString();
+                $labels[] = $cursor->format($days <= 14 ? 'M j' : 'd M');
+                $dayRows = $mixByDay->get($key, collect());
+                $c = (float) optional($dayRows->firstWhere('payment_type', 'cash'))->total;
+                $cr = (float) optional($dayRows->firstWhere('payment_type', 'credit'))->total;
+                $b = (float) optional($dayRows->firstWhere('payment_type', 'bank'))->total;
+                $cash[] = $c;
+                $credit[] = $cr;
+                $bank[] = $b;
+                $gross[] = $c + $cr + $b;
+                $net[] = (float) ($profitMap[$key]['profit'] ?? 0);
+                $cursor->addDay();
+            }
         }
 
         return [
@@ -502,8 +526,7 @@ class DashboardController extends Controller
                     'borderWidth' => 2,
                     'tension' => 0.25,
                     'order' => 1,
-                    'yAxisID' => 'y1',
-                    'stack' => 'lines',
+                    'stack' => 'gross-line',
                 ],
                 [
                     'type' => 'line',
@@ -514,8 +537,7 @@ class DashboardController extends Controller
                     'borderWidth' => 2,
                     'tension' => 0.25,
                     'order' => 0,
-                    'yAxisID' => 'y1',
-                    'stack' => 'lines',
+                    'stack' => 'net-line',
                 ],
             ],
         ];

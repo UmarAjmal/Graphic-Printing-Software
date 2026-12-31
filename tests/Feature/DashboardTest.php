@@ -137,6 +137,11 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertJsonPath('type', 'supplier')
             ->assertJsonCount(1, 'items');
+
+        $this->actingAs($admin)
+            ->getJson('/api/dashboard/data?period=range&from=2026-01-01&to=2026-12-31')
+            ->assertOk()
+            ->assertJsonCount(12, 'profit.chart.labels');
     }
 
     private function ensureDashboardSchema(): void
