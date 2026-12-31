@@ -108,6 +108,39 @@
         </div>
       </UiCard>
 
+      <UiCard v-if="can('settings.read')" class="hover:shadow-md transition-shadow">
+        <div class="p-6">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <ModernIcon
+                name="cog"
+                size="lg"
+                variant="gradient-blue"
+                class="w-12 h-12"
+              />
+            </div>
+            <div class="ml-4">
+              <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+                Keyboard shortcuts
+              </h3>
+              <p class="text-sm text-gray-500 dark:text-gray-400">
+                Customise unique keys for every page
+              </p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <UiButton
+              @click="$inertia.visit(route('settings.keyboard'))"
+              variant="primary"
+              size="sm"
+              class="w-full"
+            >
+              Configure
+            </UiButton>
+          </div>
+        </div>
+      </UiCard>
+
       <!-- Tax Settings -->
       <UiCard v-if="can('settings.read')" class="hover:shadow-md transition-shadow">
         <div class="p-6">

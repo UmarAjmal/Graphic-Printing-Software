@@ -221,6 +221,8 @@
       @extend="handleSessionExtended"
     />
   </div>
+
+  <KeyboardHost :navigation="navigation" />
 </template>
 
 <script>
@@ -229,6 +231,7 @@ import { Link, router } from '@inertiajs/vue3'
 import SidebarItem from '../components/SidebarItem.vue'
 import SessionWarning from '../components/SessionWarning.vue'
 import ModernIcon from '../components/ModernIcon.vue'
+import KeyboardHost from '../components/KeyboardHost.vue'
 import { useCompanyStore } from '../stores/company.js'
 import { setGlobalCurrency } from '../utils/currency.js'
 import { useTheme } from '../stores/theme.js'
@@ -243,6 +246,7 @@ export default {
     SidebarItem,
     SessionWarning,
     ModernIcon,
+    KeyboardHost,
     Link
   },
   setup() {

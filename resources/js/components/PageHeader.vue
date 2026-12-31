@@ -1,11 +1,11 @@
 <template>
-  <div class="mb-4 lg:mb-6">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <div class="mb-3">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div>
-        <h1 class="text-xl sm:text-2xl font-bold text-gray-900 dark:text-gray-100">
+        <h1 class="text-[1.05rem] font-semibold tracking-tight text-[#1c404a] dark:text-[#e8f6f7]">
           {{ title }}
         </h1>
-        <p v-if="subtitle" class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <p v-if="subtitle" class="mt-0.5 text-[0.75rem] text-[#5c7380] dark:text-[#9cb3bd]">
           {{ subtitle }}
         </p>
       </div>

@@ -25,6 +25,7 @@ use App\Http\Controllers\UnitController;
 use App\Http\Controllers\BackupController;
 use App\Http\Controllers\SystemInfoController;
 use App\Http\Controllers\DatabaseCleanupController;
+use App\Http\Controllers\KeyboardShortcutController;
 use Inertia\Inertia;
 
 // Public welcome page
@@ -237,11 +238,14 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/settings/backup', [BackupController::class, 'index'])->name('settings.backup');
         Route::get('/settings/backup/download/{id}', [BackupController::class, 'download'])->name('settings.backup.download');
         Route::get('/settings/system-info', [SystemInfoController::class, 'index'])->name('settings.system-info');
+        Route::get('/settings/keyboard', [KeyboardShortcutController::class, 'index'])->name('settings.keyboard');
         Route::get('/admin/database-cleanup', [\App\Http\Controllers\Admin\DatabaseCleanupController::class, 'index']);
     });
 
     Route::middleware(['permission:settings.write'])->group(function () {
         Route::post('/company/settings', [CompanySettingController::class, 'update'])->name('company.settings.update');
+        Route::put('/settings/keyboard', [KeyboardShortcutController::class, 'update'])->name('settings.keyboard.update');
+        Route::post('/settings/keyboard/reset', [KeyboardShortcutController::class, 'reset'])->name('settings.keyboard.reset');
         Route::post('/settings/tax', [TaxSettingController::class, 'update'])->name('settings.tax.update');
         Route::post('/settings/tax/rates', [TaxSettingController::class, 'updateRates'])->name('settings.tax.rates.update');
         Route::post('/settings/database/clear-all', [DatabaseCleanupController::class, 'clearAll'])->name('settings.database.clear-all');

@@ -1,5 +1,5 @@
 <template>
-  
+  <div class="theme-page purchase-page">
     <PageHeader
       :title="purchase?.id ? 'Edit Purchase Order' : 'Create Purchase Order'"
       :subtitle="purchase?.id ? `Edit PO #${purchase.purchase_no || purchase.po_number || ''}` : 'Create a new purchase order'"
@@ -14,6 +14,13 @@
         </Link>
       </template>
     </PageHeader>
+
+    <div class="sale-page__keys" aria-label="Purchase shortcuts">
+      <span><kbd>Alt+5</kbd> Supplier</span>
+      <span><kbd>F7</kbd> Add product</span>
+      <span><kbd>Ctrl+Shift+Enter</kbd> Save</span>
+      <span><kbd>F1</kbd> All keys</span>
+    </div>
 
     <form @submit.prevent="submitForm">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -36,6 +43,7 @@
                         <ComboboxInput
                           class="w-full border-none py-2 pl-3 pr-10 text-sm leading-5 text-gray-900 focus:ring-0"
                           :displayValue="(supplier) => supplier?.name"
+                          data-kbd="purchase.focus_supplier"
                           @change="query = $event.target.value"
                           placeholder="Select a supplier..." 
                         />
@@ -138,6 +146,7 @@
                 <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
                 <textarea
                   v-model="form.notes"
+                  data-kbd="purchase.focus_notes"
                   rows="3"
                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
                   placeholder="Any additional notes for this purchase order..."
@@ -154,6 +163,7 @@
                 <h3 class="text-lg font-semibold">Purchase Items</h3>
                 <button
                   type="button"
+                  data-kbd-action="purchase.open_products"
                   @click="showProductModal = true"
                   class="inline-flex items-center gap-1 px-3 py-1 text-sm font-medium text-white bg-indigo-600 rounded-md shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
                 >
@@ -363,6 +373,7 @@
               <div class="space-y-3">
                 <button
                   type="submit"
+                  data-kbd-action="purchase.save"
                   :disabled="processing || form.items.length === 0"
                   class="w-full inline-flex justify-center items-center gap-2 bg-indigo-600 text-white py-2 px-4 rounded-lg shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
@@ -371,6 +382,7 @@
                 <button
                   v-if="!purchase?.id"
                   type="button"
+                  data-kbd-action="purchase.draft"
                   @click="saveDraft"
                   :disabled="processing || form.items.length === 0"
                   class="w-full inline-flex justify-center items-center gap-2 bg-gray-100 text-gray-800 py-2 px-4 rounded-lg shadow-sm hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -392,6 +404,7 @@
         <div class="mb-4">
           <input
             v-model="productSearch"
+            data-kbd="global.search"
             type="text"
             placeholder="Search products..."
             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
@@ -431,11 +444,11 @@
         </div>
       </div>
     </Modal>
-  
+  </div>
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { useForm, Link } from '@inertiajs/vue3'
 import { Combobox, ComboboxInput, ComboboxButton, ComboboxOptions, ComboboxOption, TransitionRoot } from '@headlessui/vue'
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -564,6 +577,12 @@ const total = computed(() => {
     toNumber(form.discount_total)
   form.grand_total = totalAmount
   return totalAmount
+})
+
+watch(showProductModal, async (open) => {
+  if (!open) return
+  await nextTick()
+  document.querySelector('[data-kbd="global.search"]')?.focus()
 })
 
 const addProduct = (product) => {

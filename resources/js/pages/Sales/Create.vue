@@ -17,6 +17,7 @@
             <input
               type="text"
               v-model="customerSearchQuery"
+              data-kbd="sale.focus_customer"
               @focus="showCustomerDropdown = true"
               @input="showCustomerDropdown = true"
               @blur="setTimeout(() => showCustomerDropdown = false, 200)"
@@ -76,6 +77,15 @@
       </div>
     </div>
 
+      <div class="sale-page__keys" aria-label="Sale shortcuts">
+        <span><kbd>F2</kbd> Product</span>
+        <span><kbd>F3</kbd> Customer</span>
+        <span><kbd>F4</kbd> Qty</span>
+        <span><kbd>F6</kbd> Add</span>
+        <span><kbd>F8</kbd> Pay</span>
+        <span><kbd>F1</kbd> All keys</span>
+      </div>
+
       <div class="sale-page__composer">
             <h2>Add item</h2>
 
@@ -84,6 +94,7 @@
                   <input
                     ref="searchInput"
                     v-model="searchQuery"
+                    data-kbd="sale.focus_product"
                     @input="searchProducts"
                     type="text"
                     placeholder="Product name or barcode..."
@@ -107,6 +118,7 @@
 
               <button
                 type="button"
+                data-kbd-action="sale.custom_item"
                 @click="showCustomItemModal = true"
                 class="sale-page__icon-btn"
                 title="Add Custom Item"
@@ -151,7 +163,7 @@
               </div>
               <div>
                 <label>Qty</label>
-                <input v-model.number="cartItemForm.qty" type="number" min="1" />
+                <input data-kbd="sale.focus_qty" v-model.number="cartItemForm.qty" type="number" min="1" />
               </div>
               <div>
                 <label>Total</label>
@@ -184,6 +196,7 @@
 
             <button
               type="button"
+              data-kbd-action="sale.add_to_cart"
               @click="addItemToCart"
               :disabled="!selectedProductForCart"
               class="w-full font-semibold py-1.5 rounded-lg flex justify-center items-center disabled:opacity-40 disabled:cursor-not-allowed"
@@ -329,11 +342,12 @@
           <div class="flex flex-1 gap-2 min-w-[16rem]">
             <div class="flex-1">
               <label>Discount</label>
-              <input v-model.number="discountAmount" type="number" />
+              <input data-kbd="sale.focus_discount" v-model.number="discountAmount" type="number" />
             </div>
             <div class="flex-1">
               <label>Received</label>
               <input
+                data-kbd="sale.focus_received"
                 v-model.number="paidAmount"
                 type="number"
                 :disabled="paymentMethod === 'credit'"
@@ -352,6 +366,7 @@
           <button
             v-if="can('pos.write')"
             type="button"
+            data-kbd-action="sale.pay"
             @click="processPayment"
             :disabled="!hasOpenRegister"
             :title="!hasOpenRegister ? 'Please open a cash register first' : ''"
@@ -496,7 +511,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import axios from 'axios'
 import { useCan } from '@/composables/useCan'
 
@@ -504,6 +519,7 @@ const { can } = useCan()
 import AppLayout from '@/layouts/AppLayout.vue'
 import { formatCurrency } from '@/utils/currency'
 import ModernIcon from '@/components/ModernIcon.vue'
+import { registerHotkey } from '@/composables/useHotkeys'
 
 const props = defineProps({
   activeRegisterSession: Object,
@@ -1182,6 +1198,13 @@ onMounted(async () => {
   if (props.editSale) {
     initializeEditMode()
   }
+
+  const stopHotkeys = [
+    registerHotkey('sale.pay_cash', () => { paymentMethod.value = 'cash' }),
+    registerHotkey('sale.pay_credit', () => { paymentMethod.value = 'credit' }),
+    registerHotkey('sale.pay_bank', () => { paymentMethod.value = 'bank' }),
+  ]
+  onUnmounted(() => stopHotkeys.forEach((stop) => stop()))
 })
 
 const resetCustomerForm = () => {

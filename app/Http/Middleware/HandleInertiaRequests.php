@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Keyboard\KeyboardShortcutService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -36,6 +37,7 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
             ],
             'csrf_token' => fn () => csrf_token(),
+            'keyboard' => fn () => app(KeyboardShortcutService::class)->shared(),
         ];
     }
 }
