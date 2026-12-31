@@ -810,47 +810,31 @@ html.lg-shell-locked #app {
   }
 }
 
-/* ---- Add Sale / Add Quotation (live glass cards) ---- */
-@property --sale-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
+/* ---- Add Sale / Add Quotation (enterprise POS desk) ---- */
 .sale-page {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-  min-height: 0;
+  gap: 0.5rem;
+  min-height: calc(100dvh - 5.25rem);
   font-size: 0.78rem;
   color: var(--theme-text-primary, #1a1f33);
 }
 
-.sale-page::before {
-  content: '';
-  position: absolute;
-  inset: -18% -8% -12%;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 42% 48% at 12% 18%, rgba(26, 101, 105, 0.28), transparent 62%),
-    radial-gradient(ellipse 38% 42% at 88% 8%, rgba(249, 115, 22, 0.22), transparent 58%),
-    radial-gradient(ellipse 50% 40% at 55% 92%, rgba(28, 64, 74, 0.18), transparent 60%);
-  animation: sale-smoke-drift 22s ease-in-out infinite;
+.sale-page__desk {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid rgba(28, 64, 74, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px -28px rgba(28, 64, 74, 0.45);
 }
 
-.sale-page--quote::before {
-  background:
-    radial-gradient(ellipse 44% 50% at 18% 12%, rgba(26, 101, 105, 0.3), transparent 62%),
-    radial-gradient(ellipse 36% 40% at 90% 22%, rgba(125, 211, 216, 0.22), transparent 58%),
-    radial-gradient(ellipse 48% 38% at 48% 94%, rgba(28, 64, 74, 0.16), transparent 60%);
-}
-
-.sale-page > * {
-  position: relative;
-  z-index: 1;
+.dark .sale-page__desk {
+  background: rgba(17, 28, 38, 0.92);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 .sale-page__banner {
@@ -858,158 +842,24 @@ html.lg-shell-locked #app {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: var(--squircle-btn);
-  background: rgba(185, 28, 28, 0.92);
+  padding: 0.4rem 0.75rem;
+  border-radius: 12px;
+  background: #b91c1c;
   color: #fff;
   font-size: 0.75rem;
-  box-shadow: 0 10px 24px -14px rgba(185, 28, 28, 0.85);
 }
 
 .sale-page__banner--info {
-  background: linear-gradient(135deg, rgba(28, 64, 74, 0.92), rgba(26, 101, 105, 0.88));
-  box-shadow: 0 12px 28px -14px rgba(28, 64, 74, 0.7);
+  background: #1c404a;
 }
 
 .sale-page__banner a {
   background: #fff;
   color: #b91c1c;
   padding: 0.25rem 0.65rem;
-  border-radius: var(--squircle-btn);
+  border-radius: 8px;
   font-size: 0.72rem;
   font-weight: 600;
-}
-
-.sale-page__toolbar,
-.sale-page__composer,
-.sale-page__cart,
-.sale-page__pay {
-  position: relative;
-  isolation: isolate;
-  overflow: visible;
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(16px) saturate(1.28);
-  -webkit-backdrop-filter: blur(16px) saturate(1.28);
-  border-radius: var(--squircle-card);
-}
-
-.sale-page__toolbar::before,
-.sale-page__composer::before,
-.sale-page__cart::before,
-.sale-page__pay::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-  clip-path: inset(0 round var(--squircle-card));
-  animation: sale-card-smoke 16s ease-in-out infinite;
-}
-
-.sale-page__toolbar > *,
-.sale-page__composer > *,
-.sale-page__cart > *,
-.sale-page__pay > * {
-  position: relative;
-  z-index: 1;
-}
-
-.dark .sale-page__toolbar,
-.dark .sale-page__composer,
-.dark .sale-page__cart,
-.dark .sale-page__pay {
-  background: rgba(17, 28, 38, 0.58);
-}
-
-/* Toolbar — teal inset rail + live teal glow */
-.sale-page__toolbar {
-  border: 1px solid rgba(26, 101, 105, 0.38);
-  box-shadow:
-    inset 3px 0 0 #1a6569,
-    inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 14px 32px -16px rgba(28, 64, 74, 0.55),
-    0 0 28px -10px rgba(26, 101, 105, 0.45);
-  animation: sale-glow-teal 5.5s ease-in-out infinite;
-}
-
-.sale-page__toolbar::before {
-  background:
-    radial-gradient(ellipse 55% 80% at 8% 40%, rgba(26, 101, 105, 0.34), transparent 70%),
-    radial-gradient(ellipse 40% 70% at 92% 70%, rgba(125, 211, 216, 0.26), transparent 68%);
-}
-
-/* Composer — rotating gradient rim + orange/teal smoke */
-.sale-page__composer {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.64)) padding-box,
-    conic-gradient(from var(--sale-angle), #1a6569, #f97316, #1c404a, #7dd3d8, #1a6569) border-box;
-  box-shadow:
-    0 16px 36px -18px rgba(28, 64, 74, 0.5),
-    0 0 32px -12px rgba(249, 115, 22, 0.28);
-  animation: sale-border-spin 10s linear infinite, sale-glow-mix 6.5s ease-in-out infinite;
-}
-
-.dark .sale-page__composer {
-  background:
-    linear-gradient(rgba(17, 28, 38, 0.72), rgba(17, 28, 38, 0.62)) padding-box,
-    conic-gradient(from var(--sale-angle), #2a7a7f, #f97316, #7dd3d8, #2a7a7f) border-box;
-}
-
-.sale-page__composer::before {
-  background:
-    radial-gradient(ellipse 50% 70% at 78% 18%, rgba(249, 115, 22, 0.2), transparent 68%),
-    radial-gradient(ellipse 46% 60% at 12% 86%, rgba(26, 101, 105, 0.2), transparent 70%);
-  animation-duration: 19s;
-  animation-direction: reverse;
-}
-
-/* Cart — double border + cool smoke */
-.sale-page__cart {
-  overflow: hidden;
-  border: 2px double rgba(28, 64, 74, 0.28);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    0 18px 40px -20px rgba(28, 64, 74, 0.58),
-    0 0 0 1px rgba(125, 211, 216, 0.12);
-  animation: sale-glow-deep 7s ease-in-out infinite;
-}
-
-.sale-page__cart::before {
-  background:
-    radial-gradient(ellipse 60% 50% at 50% -10%, rgba(28, 64, 74, 0.24), transparent 70%),
-    radial-gradient(ellipse 40% 55% at 96% 60%, rgba(26, 101, 105, 0.28), transparent 68%);
-  animation-duration: 21s;
-}
-
-/* Pay — orange dashed rim + hot live glow */
-.sale-page__pay {
-  border: 1.5px dashed rgba(249, 115, 22, 0.55);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 16px 38px -14px rgba(249, 115, 22, 0.5),
-    0 0 36px -8px rgba(249, 115, 22, 0.38);
-  animation: sale-glow-orange 4.8s ease-in-out infinite;
-}
-
-.sale-page__pay::before {
-  background:
-    radial-gradient(ellipse 48% 90% at 92% 50%, rgba(249, 115, 22, 0.26), transparent 68%),
-    radial-gradient(ellipse 40% 80% at 6% 50%, rgba(28, 64, 74, 0.14), transparent 70%);
-  animation-duration: 14s;
-}
-
-.dark .sale-page__toolbar {
-  border-color: rgba(125, 211, 216, 0.28);
-}
-
-.dark .sale-page__cart {
-  border-color: rgba(125, 211, 216, 0.22);
-}
-
-.dark .sale-page__pay {
-  border-color: rgba(249, 115, 22, 0.45);
 }
 
 .sale-page__toolbar {
@@ -1017,7 +867,13 @@ html.lg-shell-locked #app {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 0.55rem 0.85rem;
-  padding: 0.5rem 0.7rem;
+  padding: 0.7rem 0.9rem 0.65rem;
+  background: #f6f9fa;
+  border-bottom: 1px solid rgba(28, 64, 74, 0.08);
+}
+
+.dark .sale-page__toolbar {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .sale-page__field {
@@ -1084,39 +940,64 @@ html.lg-shell-locked #app {
   align-items: center;
   gap: 0.3rem;
   padding: 0.28rem 0.55rem;
-  border-radius: var(--squircle-btn);
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: #fff;
-}
-
-.sale-page__chip--balance { background: #c2410c; }
-.sale-page__chip--limit { background: #1c404a; }
-.sale-page__chip--advance { background: #1a6569; }
-
-.sale-page__composer {
-  padding: 0.55rem 0.7rem 0.65rem;
-}
-
-.sale-page__composer h2 {
-  margin: 0 0 0.45rem;
-  font-size: 0.78rem !important;
+  border-radius: 999px;
+  font-size: 0.68rem;
   font-weight: 650;
+  border: 1px solid rgba(28, 64, 74, 0.14);
+  background: #fff;
   color: #1c404a;
 }
 
+.sale-page__chip--balance { color: #c2410c; border-color: rgba(194, 65, 12, 0.28); }
+.sale-page__chip--limit { color: #1c404a; }
+.sale-page__chip--advance { color: #1a6569; border-color: rgba(26, 101, 105, 0.28); }
+
+.sale-page__composer {
+  padding: 0.65rem 0.9rem 0.75rem;
+  border-bottom: 1px solid rgba(28, 64, 74, 0.08);
+}
+
+.sale-page__composer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.sale-page__composer h2 {
+  margin: 0;
+  font-size: 0.72rem !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #5c7380;
+}
+
 .dark .sale-page__composer h2 {
-  color: #7dd3d8;
+  color: #9cb3bd;
 }
 
 .sale-page__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
-  gap: 0.4rem;
+  grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));
+  gap: 0.4rem 0.5rem;
+  align-items: end;
+}
+
+.sale-page__add {
+  min-height: 1.85rem;
+  padding: 0.32rem 0.85rem !important;
+  border-radius: 10px;
+  font-size: 0.75rem !important;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .sale-page__cart {
-  overflow: hidden;
+  flex: 1;
+  min-height: 10rem;
+  overflow: auto;
 }
 
 .sale-page table {
@@ -1154,7 +1035,13 @@ html.lg-shell-locked #app {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 1rem;
-  padding: 0.45rem 0.7rem;
+  padding: 0.6rem 0.9rem;
+  background: #f6f9fa;
+  border-top: 1px solid rgba(28, 64, 74, 0.1);
+}
+
+.dark .sale-page__pay {
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .sale-page__totals {
@@ -1182,19 +1069,31 @@ html.lg-shell-locked #app {
 
 .sale-page__pay-btn {
   margin-left: auto;
-  background: linear-gradient(145deg, #ea580c, #f97316) !important;
+  background: #ea580c !important;
   color: #fff !important;
   font-size: 0.78rem !important;
   font-weight: 700;
-  padding: 0.42rem 0.95rem !important;
-  border-radius: var(--squircle-btn);
-  min-height: 2rem;
-  box-shadow: 0 8px 18px -8px rgba(249, 115, 22, 0.85);
+  padding: 0.5rem 1.05rem !important;
+  border-radius: 10px;
+  min-height: 2.15rem;
+}
+
+.sale-page__pay-btn:hover {
+  background: #c2410c !important;
 }
 
 .sale-page__pay-btn--teal {
-  background: linear-gradient(145deg, #155456, #1a6569) !important;
-  box-shadow: 0 8px 18px -8px rgba(26, 101, 105, 0.85);
+  margin-left: 0.4rem;
+  background: #1c404a !important;
+}
+
+.sale-page__pay-btn--teal:hover {
+  background: #16353d !important;
+}
+
+.sale-page__note {
+  padding: 0.45rem 0.9rem 0.7rem;
+  border-top: 1px solid rgba(28, 64, 74, 0.08);
 }
 
 .sale-page__icon-btn {
@@ -1222,6 +1121,9 @@ html.lg-shell-locked #app {
 @media (max-width: 900px) {
   .sale-page__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sale-page__add {
+    grid-column: 1 / -1;
   }
   .sale-page__chips {
     margin-left: 0;
@@ -1480,117 +1382,13 @@ kbd,
 .sale-page__keys {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.7rem;
-  padding: 0.2rem 0.15rem 0;
-  color: #5c7380;
-  font-size: 0.68rem;
-}
-
-.sale-page .sale-page__keys {
-  padding: 0.38rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid rgba(28, 64, 74, 0.14);
-  border-style: dotted;
-  background: rgba(255, 255, 255, 0.45);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 8px 20px -16px rgba(28, 64, 74, 0.45);
-}
-
-.dark .sale-page .sale-page__keys {
-  background: rgba(17, 28, 38, 0.4);
-  border-color: rgba(255, 255, 255, 0.12);
+  gap: 0.2rem 0.55rem;
+  color: #8a9aa3;
+  font-size: 0.65rem;
 }
 
 .sale-page__keys kbd {
-  margin-right: 0.2rem;
-}
-
-@keyframes sale-smoke-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  40% { transform: translate3d(4%, 3%, 0) scale(1.06); }
-  70% { transform: translate3d(-3%, 2%, 0) scale(1.03); }
-}
-
-@keyframes sale-card-smoke {
-  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.85; }
-  50% { transform: translate3d(6%, -4%, 0); opacity: 1; }
-}
-
-@keyframes sale-border-spin {
-  to { --sale-angle: 360deg; }
-}
-
-@keyframes sale-glow-teal {
-  0%, 100% {
-    box-shadow:
-      inset 3px 0 0 #1a6569,
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      0 14px 32px -16px rgba(28, 64, 74, 0.5),
-      0 0 22px -10px rgba(26, 101, 105, 0.35);
-  }
-  50% {
-    box-shadow:
-      inset 3px 0 0 #1a6569,
-      inset 0 1px 0 rgba(255, 255, 255, 0.65),
-      0 18px 38px -14px rgba(28, 64, 74, 0.62),
-      0 0 36px -6px rgba(26, 101, 105, 0.55);
-  }
-}
-
-@keyframes sale-glow-mix {
-  0%, 100% {
-    box-shadow:
-      0 16px 36px -18px rgba(28, 64, 74, 0.48),
-      0 0 26px -12px rgba(249, 115, 22, 0.22);
-  }
-  50% {
-    box-shadow:
-      0 20px 42px -16px rgba(28, 64, 74, 0.58),
-      0 0 40px -8px rgba(249, 115, 22, 0.4);
-  }
-}
-
-@keyframes sale-glow-deep {
-  0%, 100% {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      0 18px 40px -20px rgba(28, 64, 74, 0.5),
-      0 0 0 1px rgba(125, 211, 216, 0.1);
-  }
-  50% {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.55),
-      0 22px 46px -16px rgba(28, 64, 74, 0.62),
-      0 0 28px -10px rgba(26, 101, 105, 0.28);
-  }
-}
-
-@keyframes sale-glow-orange {
-  0%, 100% {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.5),
-      0 16px 38px -14px rgba(249, 115, 22, 0.42),
-      0 0 28px -8px rgba(249, 115, 22, 0.28);
-  }
-  50% {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.62),
-      0 20px 44px -12px rgba(249, 115, 22, 0.58),
-      0 0 44px -4px rgba(249, 115, 22, 0.48);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sale-page::before,
-  .sale-page__toolbar,
-  .sale-page__toolbar::before,
-  .sale-page__composer,
-  .sale-page__composer::before,
-  .sale-page__cart,
-  .sale-page__cart::before,
-  .sale-page__pay,
-  .sale-page__pay::before {
-    animation: none !important;
-  }
+  margin-right: 0.15rem;
 }
 
 .purchase-page .text-lg {

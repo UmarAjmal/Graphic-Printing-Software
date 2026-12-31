@@ -22,6 +22,7 @@
       <a href="/registers">Open Register</a>
     </div>
 
+    <div class="sale-page__desk">
     <div class="sale-page__toolbar">
       <div class="sale-page__field relative">
         <label>Customer</label>
@@ -90,17 +91,17 @@
       </div>
     </div>
 
-      <div class="sale-page__keys" aria-label="Sale shortcuts">
-        <span><kbd>F2</kbd> Product</span>
-        <span><kbd>F3</kbd> Customer</span>
-        <span><kbd>F4</kbd> Qty</span>
-        <span><kbd>F6</kbd> Add</span>
-        <span><kbd>F8</kbd> Pay</span>
-        <span><kbd>F1</kbd> All keys</span>
-      </div>
-
       <div class="sale-page__composer">
-            <h2>Add item</h2>
+            <div class="sale-page__composer-head">
+              <h2>Line item</h2>
+              <div class="sale-page__keys" aria-label="Sale shortcuts">
+                <span><kbd>F2</kbd> Product</span>
+                <span><kbd>F3</kbd> Customer</span>
+                <span><kbd>F4</kbd> Qty</span>
+                <span><kbd>F6</kbd> Add</span>
+                <span><kbd>F8</kbd> Pay</span>
+              </div>
+            </div>
 
             <div v-if="!selectedProductForCart" class="mb-2.5 flex gap-1">
               <div class="relative w-full">
@@ -196,27 +197,27 @@
                    {{ selectedProductForCart.type === 'panaflex_roll' ? 'sq.ft' : 'units' }}
                 </div>
               </div>
-            </div>
-
-            <div class="mb-2.5">
-                <label>Description</label>
-                <textarea
+              <div>
+                <label>Note</label>
+                <input
                   v-model="cartItemForm.description"
-                  placeholder="Invoice line note (optional)..."
-                  rows="2"
-                ></textarea>
+                  type="text"
+                  placeholder="Optional line note"
+                />
+              </div>
+              <div class="flex flex-col justify-end">
+                <button
+                  type="button"
+                  data-kbd-action="sale.add_to_cart"
+                  @click="addItemToCart"
+                  :disabled="!selectedProductForCart"
+                  class="sale-page__add disabled:opacity-40 disabled:cursor-not-allowed"
+                  :class="selectedProductForCart ? 'bg-[#1c404a] hover:bg-[#16353d] text-white' : 'bg-[rgba(28,64,74,0.08)] text-[#5c7380]'"
+                >
+                  Add line
+                </button>
+              </div>
             </div>
-
-            <button
-              type="button"
-              data-kbd-action="sale.add_to_cart"
-              @click="addItemToCart"
-              :disabled="!selectedProductForCart"
-              class="w-full font-semibold py-1.5 rounded-lg flex justify-center items-center disabled:opacity-40 disabled:cursor-not-allowed"
-              :class="selectedProductForCart ? 'bg-[#1c404a] hover:bg-[#16353d] text-white' : 'bg-[rgba(28,64,74,0.12)] text-[#5c7380]'"
-            >
-              Add to cart
-            </button>
           </div>
 
           <div class="sale-page__cart">
@@ -234,8 +235,8 @@
               </thead>
               <tbody>
                 <tr v-if="cart.length === 0">
-                  <td colspan="7" class="text-center text-[#5c7380] py-8">
-                    Cart is empty
+                  <td colspan="7" class="text-center text-[#5c7380] py-10">
+                    Search a product or scan a barcode to add the first line.
                   </td>
                 </tr>
                 <tr
@@ -330,13 +331,13 @@
                 </tr>
               </tbody>
             </table>
-            <div class="px-2.5 py-2 border-t border-[rgba(28,64,74,0.08)]">
+            <div class="sale-page__note">
              <label>Internal note</label>
-             <textarea
+             <input
                v-model="systemDescription"
-               rows="2"
-               placeholder="Not printed on invoice..."
-             ></textarea>
+               type="text"
+               placeholder="Not printed on the invoice"
+             />
             </div>
           </div>
 
@@ -388,6 +389,7 @@
             Pay & print
           </button>
       </div>
+    </div>
   </div>
 
     <!-- Custom Item Modal -->
