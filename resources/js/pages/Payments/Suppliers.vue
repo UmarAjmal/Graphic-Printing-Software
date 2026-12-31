@@ -185,8 +185,24 @@ const closeDropdown = (e) => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   document.addEventListener('click', closeDropdown)
+  const id = new URLSearchParams(window.location.search).get('supplier_id')
+  if (!id) return
+  loadingAccount.value = true
+  try {
+    const response = await fetch(route('api.suppliers.account', id))
+    const data = await response.json()
+    if (data.supplier) {
+      selectedSupplier.value = data.supplier
+      searchQuery.value = data.supplier.name
+      accountData.value = data
+    }
+  } catch (error) {
+    console.error('Error loading supplier from query', error)
+  } finally {
+    loadingAccount.value = false
+  }
 })
 
 onUnmounted(() => {

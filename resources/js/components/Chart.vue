@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="h-full w-full">
     <canvas ref="chartCanvas" :width="width" :height="height"></canvas>
   </div>
 </template>
@@ -14,6 +14,8 @@ import {
   LineElement,
   LineController,
   BarController,
+  DoughnutController,
+  ArcElement,
   Title,
   Tooltip,
   Legend,
@@ -31,6 +33,8 @@ ChartJS.register(
   LineElement,
   LineController,
   BarController,
+  DoughnutController,
+  ArcElement,
   Title,
   Tooltip,
   Legend,
@@ -90,7 +94,14 @@ const updateChart = () => {
   }
 }
 
-watch(() => props.data, updateChart, { deep: true })
+watch(() => props.type, createChart)
+watch(() => props.data, () => {
+  if (!chartInstance) {
+    createChart()
+    return
+  }
+  updateChart()
+}, { deep: true })
 
 onMounted(() => {
   createChart()

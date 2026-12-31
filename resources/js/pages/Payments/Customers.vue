@@ -184,8 +184,24 @@ const closeDropdown = (e) => {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   document.addEventListener('click', closeDropdown)
+  const id = new URLSearchParams(window.location.search).get('customer_id')
+  if (!id) return
+  loadingAccount.value = true
+  try {
+    const response = await fetch(route('api.customers.account', id))
+    const data = await response.json()
+    if (data.customer) {
+      selectedCustomer.value = data.customer
+      searchQuery.value = data.customer.name
+      accountData.value = data
+    }
+  } catch (error) {
+    console.error('Error loading customer from query', error)
+  } finally {
+    loadingAccount.value = false
+  }
 })
 
 onUnmounted(() => {

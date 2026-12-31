@@ -491,7 +491,7 @@ const showProductModal = ref(false)
 const productSearch = ref('')
 
 const form = useForm({
-  supplier_id: props.purchase?.supplier_id || '',
+  supplier_id: props.purchase?.supplier_id || Number(new URLSearchParams(window.location.search).get('supplier_id') || 0) || '',
   purchased_at: props.purchase?.purchased_at ? props.purchase.purchased_at.split('T')[0] : new Date().toISOString().split('T')[0],
   expected_date: props.purchase?.expected_date ? props.purchase.expected_date.split('T')[0] : '',
   subtotal: props.purchase?.subtotal || 0,

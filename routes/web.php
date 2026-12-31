@@ -64,6 +64,8 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['permission:dashboard.read'])->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/api/dashboard/data', [DashboardController::class, 'getData'])->name('api.dashboard.data');
+        Route::get('/api/dashboard/parties', [DashboardController::class, 'parties'])->name('api.dashboard.parties');
+        Route::get('/api/dashboard/party/{type}/{id}', [DashboardController::class, 'partySheet'])->name('api.dashboard.party');
     });
 
     // Session Management
@@ -73,6 +75,19 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/check', [App\Http\Controllers\SessionController::class, 'checkSession'])->name('api.session.check');
         Route::get('/active', [App\Http\Controllers\SessionController::class, 'getActiveSessions'])->name('api.session.active');
         Route::get('/test', [App\Http\Controllers\TestSessionController::class, 'testSession'])->name('api.session.test');
+    });
+
+    Route::middleware(['permission:quotations.read'])->group(function () {
+        Route::get('/quotations', [App\Http\Controllers\QuotationController::class, 'index'])->name('quotations.index');
+        Route::get('/quotations/create', [App\Http\Controllers\QuotationController::class, 'create'])->name('quotations.create');
+        Route::get('/api/quotations/table', [App\Http\Controllers\QuotationController::class, 'tableData'])->name('api.quotations.table');
+        Route::get('/quotations/print/a4/{quotation}', [App\Http\Controllers\QuotationController::class, 'printA4'])->name('quotations.print.a4')->whereNumber('quotation');
+        Route::get('/quotations/print/80mm/{quotation}', [App\Http\Controllers\QuotationController::class, 'print80mm'])->name('quotations.print.80mm')->whereNumber('quotation');
+    });
+    Route::middleware(['permission:quotations.write'])->group(function () {
+        Route::post('/api/quotations', [App\Http\Controllers\QuotationController::class, 'store'])->name('api.quotations.store');
+        Route::put('/api/quotations/{quotation}', [App\Http\Controllers\QuotationController::class, 'update'])->name('api.quotations.update')->whereNumber('quotation');
+        Route::delete('/quotations/{quotation}', [App\Http\Controllers\QuotationController::class, 'destroy'])->name('quotations.destroy')->whereNumber('quotation');
     });
 
     Route::middleware(['permission:pos.read'])->group(function () {
@@ -101,8 +116,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('permission:customers.read')->name('customers.show');
     Route::post('/customers/{customer}/advances', [CustomerController::class, 'storeAdvance'])->middleware('permission:customers.write')->name('customers.advances.store');
     Route::post('/customers/{customerId}/pending-payments/{pendingPaymentId}/credit-payment', [CustomerController::class, 'storeCreditPayment'])->middleware('permission:customers.write')->name('customers.credit.payment');
-    Route::get('/api/customers/search', [CustomerController::class, 'search'])->middleware('permission:customers.read|pos.read')->name('api.customers.search');
-    Route::get('/api/customers/{customer}/pos-info', [CustomerController::class, 'getPosInfo'])->middleware('permission:customers.read|pos.read')->name('api.customers.pos-info');
+    Route::get('/api/customers/search', [CustomerController::class, 'search'])->middleware('permission:customers.read|pos.read|quotations.read')->name('api.customers.search');
+    Route::get('/api/customers/{customer}/pos-info', [CustomerController::class, 'getPosInfo'])->middleware('permission:customers.read|pos.read|quotations.read')->name('api.customers.pos-info');
     Route::get('/api/customers/{customer}/account', [CustomerController::class, 'apiAccount'])->middleware('permission:customers.read')->name('api.customers.account');
     
     Route::get('/categories/datatable', [CategoryController::class, 'tableData'])->middleware('permission:categories.read')->name('categories.datatable');

@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use App\Models\Product;
 use App\Models\Customer;
+use App\Models\Quotation;
 use App\Models\Sale;
 use App\Models\SaleItem;
 use App\Models\PendingPayment;
@@ -53,6 +54,12 @@ class POSController extends Controller
             $editSale = Sale::with(['saleItems.product', 'customer', 'payments'])->find($saleId);
         }
 
+        $quotation = null;
+        if (request()->filled('quotation_id')) {
+            $quotation = Quotation::with(['items.product', 'customer', 'sale'])
+                ->find(request('quotation_id'));
+        }
+
         $walkInCustomer = Customer::query()
             ->where('name', 'Walk-in Customer')
             ->first(['id', 'name', 'phone', 'whatsapp']);
@@ -61,6 +68,7 @@ class POSController extends Controller
             'activeRegisterSession' => $activeSession,
             'hasOpenRegister' => $activeSession !== null,
             'editSale' => $editSale,
+            'quotation' => $quotation,
             'walkInCustomer' => $walkInCustomer,
         ]);
     }
@@ -646,9 +654,20 @@ class POSController extends Controller
             'notes' => 'nullable|string|max:1000',
             'system_description' => 'nullable|string',
             'custom_customer_name' => 'nullable|string|max:255',
+            'quotation_id' => 'nullable|exists:quotations,id',
         ]);
 
         return DB::transaction(function () use ($request, $activeSession) {
+            $quotation = null;
+            if ($request->filled('quotation_id')) {
+                $quotation = Quotation::query()->lockForUpdate()->find($request->quotation_id);
+                if (! $quotation || ! $quotation->isOpen()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'This quotation is already converted or no longer open.',
+                    ], 422);
+                }
+            }
             // Check stock availability first
             foreach ($request->items as $item) {
                 if (($item['type'] === 'custom') || empty($item['product_id'])) {
@@ -933,6 +952,7 @@ class POSController extends Controller
             // Create sale
             $sale = Sale::create([
                 'invoice_no' => $invoiceNo,
+                'quotation_id' => $quotation?->id,
                 'customer_id' => $customerId,
                 'user_id' => Auth::id(),
                 'register_session_id' => $activeSession->id,
@@ -1138,6 +1158,10 @@ class POSController extends Controller
                 $customer->refresh();
                 $customer->credit_used = $customer->balance;
                 $customer->save();
+            }
+
+            if ($quotation) {
+                $quotation->markConverted($sale);
             }
 
             return response()->json([

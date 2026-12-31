@@ -286,6 +286,8 @@ const routeMap = {
   'registers.index': '/registers',
   'sales.index': '/sales',
   'sales.create': '/sales/create',
+  'quotations.index': '/quotations',
+  'quotations.create': '/quotations/create',
   'payments.index': '/payments',
   'reports.index': '/reports',
   'reports.sales': '/reports/sales',

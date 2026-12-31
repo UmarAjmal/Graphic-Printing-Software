@@ -19,8 +19,8 @@ Route::get('/settings/company', [CompanySettingController::class, 'apiGet'])->na
 Route::middleware(['web', 'auth'])->group(function () {
     Route::put('/settings/company', [CompanySettingController::class, 'apiUpdate'])->middleware('permission:settings.write')->name('api.settings.company.update');
 
-    Route::get('/products/search', [POSController::class, 'searchProducts'])->middleware('permission:pos.read|products.read')->name('api.products.search');
-    Route::post('/pos/calc', [POSController::class, 'calculate'])->middleware('permission:pos.read')->name('api.pos.calc');
+    Route::get('/products/search', [POSController::class, 'searchProducts'])->middleware('permission:pos.read|products.read|quotations.read')->name('api.products.search');
+    Route::post('/pos/calc', [POSController::class, 'calculate'])->middleware('permission:pos.read|quotations.read')->name('api.pos.calc');
     Route::post('/pos/checkout', [POSController::class, 'checkout'])->middleware('permission:pos.write')->name('api.pos.checkout');
     Route::get('/customers/search', [POSController::class, 'searchCustomers'])->middleware('permission:pos.read|customers.read')->name('api.customers.search');
     Route::get('/customers/details', [POSController::class, 'getCustomerDetails'])->middleware('permission:pos.read|customers.read')->name('api.customers.details');

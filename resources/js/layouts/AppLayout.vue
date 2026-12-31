@@ -21,6 +21,19 @@
         <button
           type="button"
           class="app-shell-desktop__icon-btn"
+          title="Refresh all data"
+          aria-label="Refresh all data"
+          :disabled="refreshing"
+          @click="refreshApp"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" :class="{ 'premium-icon-spin': refreshing }" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.6-6.3" stroke-linecap="round" />
+            <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="app-shell-desktop__icon-btn"
           title="Notifications"
           aria-label="Notifications"
         >
@@ -195,6 +208,18 @@
           <button
             type="button"
             class="mobile-icon-btn shrink-0"
+            :disabled="refreshing"
+            aria-label="Refresh all data"
+            @click="refreshApp"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" :class="{ 'premium-icon-spin': refreshing }" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.6-6.3" stroke-linecap="round" />
+              <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="mobile-icon-btn shrink-0"
             @click="toggleTheme"
             aria-label="Toggle theme"
           >
@@ -266,6 +291,7 @@ export default {
     const sidebarHover = ref(false)
     const pageLoading = ref(false)
     const userMenuOpen = ref(false)
+    const refreshing = ref(false)
     const isDesktopShell = ref(false)
     let sidebarLeaveTimer = null
 
@@ -295,6 +321,8 @@ export default {
         if (path.startsWith('/suppliers/')) return 'suppliers.index'
         if (path.startsWith('/purchases')) return 'purchases.index'
         if (path.startsWith('/inventory')) return 'inventory.index'
+        if (path === '/quotations/create') return 'quotations.create'
+        if (path.startsWith('/quotations')) return 'quotations.index'
         if (path === '/sales/create') return 'sales.create'
         if (path.startsWith('/sales')) return 'sales.index'
         if (path.startsWith('/registers')) return 'registers.index'
@@ -327,6 +355,14 @@ export default {
     const allNavigation = [
       { name: 'Dashboard', route: 'dashboard', icon: 'home', can: 'dashboard.read' },
       { name: 'Add Sale', route: 'sales.create', icon: 'plus-circle', can: 'pos.read' },
+      {
+        name: 'Quotations',
+        icon: 'document',
+        children: [
+          { name: 'Quotation List', route: 'quotations.index', icon: 'list', can: 'quotations.read' },
+          { name: 'Add Quotation', route: 'quotations.create', icon: 'plus', can: 'quotations.write' },
+        ],
+      },
       {
         name: 'Products',
         icon: 'cube',
@@ -497,6 +533,19 @@ export default {
       document.documentElement.classList.remove('lg-shell-locked')
     })
 
+    const refreshApp = () => {
+      if (refreshing.value) return
+      refreshing.value = true
+      window.dispatchEvent(new CustomEvent('app:refresh'))
+      router.reload({
+        preserveScroll: true,
+        preserveState: false,
+        onFinish: () => {
+          refreshing.value = false
+        },
+      })
+    }
+
     const logout = () => {
       router.post(route('logout'))
     }
@@ -524,6 +573,8 @@ export default {
       sidebarPinned,
       pageLoading,
       userMenuOpen,
+      refreshing,
+      refreshApp,
       isDesktopShell,
       currentRoute,
       isDark,

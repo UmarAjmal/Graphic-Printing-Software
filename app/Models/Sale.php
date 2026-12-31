@@ -12,6 +12,7 @@ class Sale extends Model
 {
     protected $fillable = [
         'invoice_no',
+        'quotation_id',
         'customer_id',
         'user_id',
         'register_session_id',
@@ -59,6 +60,11 @@ class Sale extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function quotation(): BelongsTo
+    {
+        return $this->belongsTo(Quotation::class);
     }
 
     /**

@@ -93,7 +93,7 @@ class SalesController extends Controller
      */
     public function show(Sale $sale): Response
     {
-        $sale->load(['customer', 'user', 'saleItems.product', 'returns.user']);
+        $sale->load(['customer', 'user', 'saleItems.product', 'returns.user', 'quotation']);
         
         return Inertia::render('Sales/Show', [
             'sale' => $sale,

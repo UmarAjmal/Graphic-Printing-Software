@@ -23,6 +23,12 @@ return [
             'sort' => 20,
         ],
         [
+            'key' => 'quotations',
+            'name' => 'Quotations',
+            'description' => 'Customer quotations — no stock or payment until converted to a sale',
+            'sort' => 25,
+        ],
+        [
             'key' => 'sales',
             'name' => 'Sale History',
             'description' => 'Invoices, returns and reprints',
@@ -198,6 +204,7 @@ return [
             'permissions' => [
                 'dashboard.read',
                 'pos.read', 'pos.write',
+                'quotations.read', 'quotations.write',
                 'sales.read', 'sales.write',
                 'products.read',
                 'categories.read',
@@ -214,6 +221,7 @@ return [
             'description' => 'Read ledgers and reports, record payments, no POS checkout.',
             'permissions' => [
                 'dashboard.read',
+                'quotations.read',
                 'sales.read',
                 'products.read',
                 'categories.read',

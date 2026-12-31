@@ -12,7 +12,10 @@
                     </Link>
                     <div>
                         <h1 class="text-2xl font-bold text-gray-900">{{ sale.invoice_no }}</h1>
-                        <p class="text-sm text-gray-600">Sale Details</p>
+                        <p class="text-sm text-gray-600">
+                          Sale Details
+                          <span v-if="sale.quotation"> · From {{ sale.quotation.quotation_no }}</span>
+                        </p>
                     </div>
                 </div>
             </div>

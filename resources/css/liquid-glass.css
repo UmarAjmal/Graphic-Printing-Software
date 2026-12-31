@@ -1349,3 +1349,360 @@ kbd,
   color: #e8f6f7;
   border-color: rgba(255, 255, 255, 0.12);
 }
+
+.dash__period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+}
+
+.dash__period button,
+.dash__toggle button {
+  padding: 0.28rem 0.6rem;
+  border-radius: var(--squircle-btn);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #1c404a;
+  background: rgba(28, 64, 74, 0.06);
+  border: 1px solid transparent;
+}
+
+.dash__period button.is-on,
+.dash__toggle button.is-on {
+  background: #1c404a;
+  color: #fff;
+}
+
+.dash__range {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.dash__range input {
+  font-size: 0.72rem !important;
+  padding: 0.22rem 0.4rem !important;
+  min-height: 1.7rem;
+}
+
+.dash__mix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.45rem;
+}
+
+.dash__stat {
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--squircle-btn);
+  background: rgba(28, 64, 74, 0.05);
+}
+
+.dash__stat span {
+  display: block;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5c7380;
+}
+
+.dash__stat strong {
+  font-size: 0.88rem;
+  color: #1c404a;
+}
+
+.dash__toggle {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.dash__arrow {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  background: #1c404a;
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.party-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+}
+
+.party-sheet__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 32, 0.42);
+}
+
+.party-sheet__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(920px, 96vw);
+  background: #fff;
+  box-shadow: -16px 0 40px -24px rgba(15, 23, 32, 0.45);
+  display: flex;
+  flex-direction: column;
+  animation: party-sheet-in 0.28s ease;
+}
+
+@keyframes party-sheet-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.party-sheet__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem 0.7rem;
+  border-bottom: 1px solid rgba(28, 64, 74, 0.08);
+}
+
+.party-sheet__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.party-sheet__head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #1c404a;
+}
+
+.party-sheet__head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: #5c7380;
+}
+
+.party-sheet__badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.party-sheet__badge.customer {
+  background: #ecfeff;
+  color: #1a6569;
+}
+
+.party-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.party-sheet__pay-in,
+.party-sheet__pay-out {
+  padding: 0.32rem 0.7rem;
+  border-radius: var(--squircle-btn);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+
+.party-sheet__pay-in { background: #ea580c; }
+.party-sheet__pay-out { background: #c2410c; }
+
+.party-sheet__x {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 999px;
+  background: rgba(28, 64, 74, 0.08);
+  font-size: 1.1rem;
+}
+
+.party-sheet__tabs {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid rgba(28, 64, 74, 0.08);
+}
+
+.party-sheet__tabs button {
+  padding: 0.55rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #5c7380;
+  border-bottom: 2px solid transparent;
+}
+
+.party-sheet__tabs button.is-on {
+  color: #1c404a;
+  border-bottom-color: #1c404a;
+}
+
+.party-sheet__body {
+  flex: 1;
+  overflow: auto;
+  padding: 0.75rem 1rem 1.2rem;
+}
+
+.party-sheet__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.party-sheet__stat {
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--squircle-card);
+  border: 1px solid rgba(28, 64, 74, 0.08);
+}
+
+.party-sheet__stat:nth-child(1) {
+  background: linear-gradient(135deg, #eff6ff, #fff);
+  border-color: #bfdbfe;
+}
+
+.party-sheet__stat:nth-child(2) {
+  background: linear-gradient(135deg, #ecfdf5, #fff);
+  border-color: #a7f3d0;
+}
+
+.party-sheet__stat:last-child {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #fff;
+  border-color: transparent;
+}
+
+.party-sheet__actions .primary-soft-btn {
+  padding: 0.32rem 0.7rem;
+  font-size: 0.72rem;
+}
+
+.party-sheet__row {
+  cursor: pointer;
+}
+
+.party-sheet__row:hover td {
+  background: rgba(28, 64, 74, 0.04);
+}
+
+.party-sheet__pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.72rem;
+  color: #5c7380;
+}
+
+.party-sheet__pager select {
+  margin-left: 0.35rem;
+  font-size: 0.72rem;
+  padding: 0.15rem 0.35rem;
+}
+
+.party-sheet__pager button {
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: rgba(28, 64, 74, 0.08);
+}
+
+.party-sheet__pager button:disabled {
+  opacity: 0.4;
+}
+
+.dash table th {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5c7380;
+  padding: 0.4rem 0.5rem;
+}
+
+.dash table td {
+  padding: 0.45rem 0.5rem;
+  font-size: 0.78rem;
+  border-top: 1px solid rgba(28, 64, 74, 0.06);
+}
+
+.party-sheet__stat span {
+  display: block;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.party-sheet__stat strong {
+  display: block;
+  font-size: 1.05rem;
+}
+
+.party-sheet__stat em {
+  font-style: normal;
+  font-size: 0.78rem;
+}
+
+.party-sheet__meta {
+  font-size: 0.7rem;
+  color: #c2410c;
+  margin-bottom: 0.45rem;
+}
+
+.party-sheet table {
+  width: 100%;
+  font-size: 0.75rem;
+}
+
+.party-sheet th {
+  text-align: left;
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  color: #5c7380;
+  padding: 0.35rem 0.4rem;
+}
+
+.party-sheet td {
+  padding: 0.4rem;
+  border-top: 1px solid rgba(28, 64, 74, 0.06);
+}
+
+.party-sheet__empty {
+  text-align: center;
+  color: #5c7380;
+  padding: 2rem 1rem;
+}
+
+.party-sheet__details {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.party-sheet__details div {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.party-sheet__details dt {
+  color: #5c7380;
+}
+
+.dark .party-sheet__panel {
+  background: #111c26;
+  color: #e8f6f7;
+}
+
+.dark .dash__stat strong {
+  color: #e8f6f7;
+}

@@ -267,7 +267,7 @@
         </div>
         
         <div style="text-align: right;">
-            <h1 style="margin: 0; font-size: 10px; text-transform: uppercase;">SAL-Invoice</h1>
+            <h1 style="margin: 0; font-size: 10px; text-transform: uppercase;">{{ $docTitle ?? 'SAL-Invoice' }}</h1>
         </div>
     </div>
 
@@ -287,8 +287,8 @@
         <div style="width: 40%; text-align: right;">
             <div style="display: inline-block; text-align: left; line-height: 1.6;">
                 <p><strong>Date:</strong> {{ ($sale->invoice_date ?? $sale->sold_at)->format('M d, Y') }}</p>
-                <p><strong>INV-No:</strong> {{ $sale->invoice_no }}</p>
-                <p><strong>Payment:</strong> {{ ucfirst($sale->payment_type) }}</p>
+                <p><strong>{{ $docNoLabel ?? 'INV-No' }}:</strong> {{ $sale->invoice_no }}</p>
+                <p><strong>{{ ($docKind ?? 'invoice') === 'quotation' ? 'Type' : 'Payment' }}:</strong> {{ ($docKind ?? 'invoice') === 'quotation' ? 'Quotation' : ucfirst($sale->payment_type) }}</p>
             </div>
         </div>
     </div>

@@ -1,6 +1,19 @@
 <template>
   <div>
   <div class="sale-page">
+    <div v-if="quotation" class="sale-page__banner">
+      <div>
+        <p class="font-semibold">Make Sale from {{ quotation.quotation_no }}</p>
+        <p class="opacity-90">
+          <template v-if="quotation.status === 'converted'">
+            Already converted{{ quotation.sale?.invoice_no ? ' to ' + quotation.sale.invoice_no : '' }}.
+          </template>
+          <template v-else>
+            Paying this bill creates a sale invoice, deducts stock, and records payment. The quotation number stays attached.
+          </template>
+        </p>
+      </div>
+    </div>
     <div v-if="!hasOpenRegister" class="sale-page__banner">
       <div>
         <p class="font-semibold">Cash register is not open</p>
@@ -368,8 +381,8 @@
             type="button"
             data-kbd-action="sale.pay"
             @click="processPayment"
-            :disabled="!hasOpenRegister"
-            :title="!hasOpenRegister ? 'Please open a cash register first' : ''"
+            :disabled="!hasOpenRegister || quotation?.status === 'converted'"
+            :title="quotation?.status === 'converted' ? 'This quotation is already a sale' : (!hasOpenRegister ? 'Please open a cash register first' : '')"
             class="sale-page__pay-btn disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Pay & print
@@ -525,6 +538,7 @@ const props = defineProps({
   activeRegisterSession: Object,
   hasOpenRegister: Boolean,
   editSale: Object,
+  quotation: Object,
   walkInCustomer: Object,
 })
 
@@ -532,7 +546,7 @@ const props = defineProps({
 const customers = ref(props.walkInCustomer ? [props.walkInCustomer] : [])
 const products = ref([])
 const cart = ref([])
-const selectedCustomer = ref(props.editSale ? null : (props.walkInCustomer?.id ?? null))
+const selectedCustomer = ref((props.editSale || props.quotation) ? null : (props.walkInCustomer?.id ?? null))
 const selectedCustomerInfo = ref(null)
 const searchQuery = ref('')
 const showSearchResults = ref(false)
@@ -650,7 +664,7 @@ const showSuccessModal = ref(false)
 const lastSaleResponse = ref(null)
 
 // Customer Search State
-const customerSearchQuery = ref(props.editSale ? '' : (props.walkInCustomer?.name ?? ''))
+const customerSearchQuery = ref((props.editSale || props.quotation) ? '' : (props.walkInCustomer?.name ?? ''))
 const showCustomerDropdown = ref(false)
 
 const mergeCustomer = (customer) => {
@@ -661,7 +675,7 @@ const mergeCustomer = (customer) => {
 }
 
 const applyDefaultCustomer = (list = customers.value) => {
-  if (props.editSale) return
+  if (props.editSale || props.quotation) return
 
   const walkIn = props.walkInCustomer || list.find(c => c.name === 'Walk-in Customer')
   if (walkIn) {
@@ -987,7 +1001,7 @@ const loadCustomers = async (query = '', isInitialLoad = false) => {
       }
     }
 
-    if (isInitialLoad && !props.editSale) {
+    if (isInitialLoad && !props.editSale && !props.quotation) {
       applyDefaultCustomer(customers.value)
     }
   } catch (e) {
@@ -1049,6 +1063,9 @@ const print80mmReceipt = () => {
 
 const processPayment = async () => {
   if (cart.value.length === 0) return alert('Cart is empty')
+  if (props.quotation?.status === 'converted') {
+    return alert('This quotation is already converted to a sale.')
+  }
   
   try {
     let response;
@@ -1062,6 +1079,7 @@ const processPayment = async () => {
       paid_amount: paidAmount.value, // Send the actual amount user entered
       system_description: systemDescription.value,
       invoice_date: invoiceDate.value || null,
+      quotation_id: props.quotation?.id || null,
     };
 
     if (props.editSale) {
@@ -1115,60 +1133,72 @@ watch(paymentMethod, (newMethod) => {
   }
 })
 
+const mapDocumentItems = (sourceItems = []) => sourceItems.map((item) => {
+  const rate = parseFloat(item.rate) || 0
+  const qty = parseFloat(item.quantity) || 0
+  const type = item.product ? item.product.type : 'custom'
+  const discount = parseFloat(item.discount || 0)
+  let gross = 0
+  if (type === 'panaflex_roll') {
+    const unitsSqFt = parseFloat(item.units_sqft) || 0
+    gross = rate * unitsSqFt * qty
+  } else {
+    gross = rate * qty
+  }
+  const discountPercent = gross > 0 ? Math.round((discount / gross) * 100) : 0
+  return {
+    product_id: item.product_id,
+    name: item.product ? item.product.name : (item.description || 'Custom Item'),
+    description: item.description,
+    type,
+    rate,
+    qty,
+    discountPercent,
+    discount,
+    line_total: parseFloat(item.line_total),
+    width: item.width_input,
+    length: item.length_input,
+    units_sqft: item.units_sqft,
+    length_unit: item.length_unit || 'ft',
+    width_unit: item.width_unit || 'ft',
+  }
+})
+
+const hydrateParty = (doc) => {
+  if (doc.customer_id) {
+    selectedCustomer.value = doc.customer_id
+    if (doc.customer) {
+      customerSearchQuery.value = doc.customer.name
+    }
+    updateCustomerInfo()
+    return
+  }
+  const walkIn = customers.value.find(c => c.name === 'Walk-in Customer') || props.walkInCustomer
+  if (walkIn) {
+    mergeCustomer(walkIn)
+    selectedCustomer.value = walkIn.id
+    customerSearchQuery.value = walkIn.name
+  }
+  walkInName.value = doc.custom_customer_name || doc.customer_name || ''
+}
+
+const initializeQuotationMode = () => {
+  const quote = props.quotation
+  if (!quote) return
+  hydrateParty(quote)
+  cart.value = mapDocumentItems(quote.items || quote.quotation_items || [])
+  discountAmount.value = parseFloat(quote.discount_total || 0)
+  systemDescription.value = quote.system_description || ''
+  if (quote.quoted_at) {
+    invoiceDate.value = quote.quoted_at.toString().split('T')[0]
+  }
+}
+
 const initializeEditMode = () => {
   const sale = props.editSale
   
-  // Set Customer
-  if (sale.customer_id) {
-    selectedCustomer.value = sale.customer_id
-    if (sale.customer) {
-        customerSearchQuery.value = sale.customer.name
-    }
-    updateCustomerInfo()
-  } else {
-    const walkIn = customers.value.find(c => c.name === 'Walk-in Customer') || props.walkInCustomer
-    if (walkIn) {
-        mergeCustomer(walkIn)
-        selectedCustomer.value = walkIn.id
-        customerSearchQuery.value = walkIn.name
-    }
-    walkInName.value = sale.customer_name || ''
-  }
-  
-  // Set Items
-  cart.value = sale.sale_items.map(item => {
-    const rate = parseFloat(item.rate) || 0
-    const qty = parseFloat(item.quantity) || 0
-    const type = item.product ? item.product.type : 'custom'
-    const discount = parseFloat(item.discount || 0)
-    
-    let gross = 0
-    if (type === 'panaflex_roll') {
-      const unitsSqFt = parseFloat(item.units_sqft) || 0
-      gross = rate * unitsSqFt * qty
-    } else {
-      gross = rate * qty
-    }
-    
-    const discountPercent = gross > 0 ? Math.round((discount / gross) * 100) : 0
-    
-    return {
-      product_id: item.product_id,
-      name: item.product ? item.product.name : (item.description || 'Custom Item'),
-      description: item.description,
-      type,
-      rate,
-      qty,
-      discountPercent,
-      discount,
-      line_total: parseFloat(item.line_total),
-      width: item.width_input,
-      length: item.length_input,
-      units_sqft: item.units_sqft,
-      length_unit: item.length_unit || 'ft',
-      width_unit: item.width_unit || 'ft'
-    }
-  })
+  hydrateParty(sale)
+  cart.value = mapDocumentItems(sale.sale_items || sale.saleItems || [])
   
   // Set Financials
   discountAmount.value = parseFloat(sale.discount_total)
@@ -1197,6 +1227,21 @@ onMounted(async () => {
   
   if (props.editSale) {
     initializeEditMode()
+  } else if (props.quotation) {
+    initializeQuotationMode()
+  } else {
+    const cid = Number(new URLSearchParams(window.location.search).get('customer_id') || 0)
+    if (cid) {
+      try {
+        const { data } = await axios.get(`/api/customers/${cid}/pos-info`)
+        if (data?.id) {
+          mergeCustomer(data)
+          selectCustomer(data)
+        }
+      } catch (e) {
+        console.error(e)
+      }
+    }
   }
 
   const stopHotkeys = [

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Receipt {{ $sale->invoice_no }}</title>
+    <title>{{ $docTitle ?? 'Receipt' }} {{ $sale->invoice_no }}</title>
     <style>
         body {
             font-family: 'Courier New', monospace;
@@ -279,13 +279,13 @@
     <div style="margin: 8px 0; font-size: 9px; border-top: 1px dotted #333; border-bottom: 1px dotted #333; padding: 5px 0;">
         <div style="display: flex; justify-content: space-between;">
             <div>
-                <div><strong>Invoice No:</strong> {{ $sale->invoice_no }}</div>
+                <div><strong>{{ $docNoLabel ?? 'Invoice No' }}:</strong> {{ $sale->invoice_no }}</div>
                 <div><strong>Date:</strong> {{ $sale->sold_at->format('M d, Y') }}</div>
                 <div><strong>Time:</strong> {{ $sale->sold_at->format('h:i A') }}</div>
             </div>
             <div style="text-align: right;">
                 <div><strong>Cashier:</strong> {{ $sale->user->name ?? 'Admin' }}</div>
-                <div><strong>Payment:</strong> {{ ucfirst($sale->payment_type) }}</div>
+                <div><strong>{{ ($docKind ?? 'invoice') === 'quotation' ? 'Type' : 'Payment' }}:</strong> {{ ($docKind ?? 'invoice') === 'quotation' ? 'Quotation' : ucfirst($sale->payment_type) }}</div>
             </div>
         </div>
     </div>
