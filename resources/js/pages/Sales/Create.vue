@@ -1,449 +1,347 @@
 <template>
-  
-    <!-- Register Not Open Warning Banner -->
-    <div v-if="!hasOpenRegister" class="bg-red-600 border-l-4 border-red-900 px-4 py-3 shadow-lg mb-4 mx-4 mt-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center">
-          <svg class="h-6 w-6 text-white mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-          </svg>
-          <div>
-            <p class="font-bold text-white">Cash Register Not Open</p>
-            <p class="text-sm text-red-100">You must open the cash register before making any sales.</p>
+  <div>
+  <div class="sale-page">
+    <div v-if="!hasOpenRegister" class="sale-page__banner">
+      <div>
+        <p class="font-semibold">Cash register is not open</p>
+        <p class="opacity-90">Open the register before making a sale.</p>
+      </div>
+      <a href="/registers">Open Register</a>
+    </div>
+
+    <div class="sale-page__toolbar">
+      <div class="sale-page__field relative">
+        <label>Customer</label>
+        <div class="flex gap-1">
+          <div class="relative w-full">
+            <input
+              type="text"
+              v-model="customerSearchQuery"
+              @focus="showCustomerDropdown = true"
+              @input="showCustomerDropdown = true"
+              @blur="setTimeout(() => showCustomerDropdown = false, 200)"
+              placeholder="Search customer..."
+            />
+            <div
+              v-if="showCustomerDropdown"
+              class="absolute z-50 w-full mt-1 max-h-56 overflow-y-auto rounded-lg border border-[rgba(28,64,74,0.12)] bg-white dark:bg-[#111c26] shadow-lg"
+            >
+              <div
+                v-for="customer in filteredCustomers"
+                :key="customer.id"
+                @click="selectCustomer(customer)"
+                class="px-2.5 py-1.5 cursor-pointer border-b border-[rgba(28,64,74,0.06)] last:border-0 hover:bg-[rgba(28,64,74,0.06)]"
+              >
+                <div class="font-medium">{{ customer.name }}</div>
+                <div class="text-[0.65rem] text-[#5c7380]">{{ customer.phone }}</div>
+              </div>
+              <div v-if="filteredCustomers.length === 0" class="px-2.5 py-1.5 text-[#5c7380]">
+                No customers found
+              </div>
+            </div>
           </div>
+          <button
+            type="button"
+            @click="showCustomerForm = true"
+            class="sale-page__icon-btn"
+            title="Add New Customer"
+          >
+            <ModernIcon name="plus" size="sm" />
+          </button>
         </div>
-        <a 
-          href="/registers" 
-          class="bg-white text-red-600 px-4 py-2 rounded font-bold hover:bg-gray-100 transition-colors"
-        >
-          Open Register
-        </a>
+        <input
+          v-if="isWalkInCustomer"
+          v-model="walkInName"
+          type="text"
+          class="mt-1.5"
+          placeholder="Walk-in name for bill (optional)..."
+        />
+      </div>
+
+      <div class="sale-page__field sale-page__field--date">
+        <label>Invoice Date</label>
+        <input type="date" v-model="invoiceDate" />
+      </div>
+
+      <div class="sale-page__chips">
+        <div class="sale-page__chip sale-page__chip--balance">
+          Bal {{ formatCurrency(selectedCustomerInfo?.credit_used || 0) }}
+        </div>
+        <div class="sale-page__chip sale-page__chip--limit">
+          Limit {{ formatCurrency(selectedCustomerInfo?.credit_limit || 0) }}
+        </div>
+        <div class="sale-page__chip sale-page__chip--advance">
+          Adv {{ formatCurrency(selectedCustomerInfo?.advance || 0) }}
+        </div>
       </div>
     </div>
 
-    <div class="flex flex-col bg-gray-100 dark:bg-gray-900">
-      
-      <!-- Top Bar: Customer Selection -->
-      <div class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 p-3 shadow-sm z-20">
-        <div class="flex flex-col md:flex-row justify-between items-center gap-4">
-          <div class="w-full md:w-1/2 relative">
-            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Select Customer</label>
-            <div class="flex relative">
-              <div class="relative w-full">
-                <input
-                  type="text"
-                  v-model="customerSearchQuery"
-                  @focus="showCustomerDropdown = true"
-                  @input="showCustomerDropdown = true"
-                  @blur="setTimeout(() => showCustomerDropdown = false, 200)"
-                  placeholder="Search Customer..."
-                  class="w-full px-3 py-2 border border-gray-300 rounded-l-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-                />
-                <div 
-                  v-if="showCustomerDropdown" 
-                  class="absolute z-50 w-full bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-b-lg shadow-lg max-h-60 overflow-y-auto mt-1"
-                >
-                  <div 
-                    v-for="customer in filteredCustomers" 
-                    :key="customer.id"
-                    @click="selectCustomer(customer)"
-                    class="px-4 py-2 hover:bg-indigo-50 dark:hover:bg-gray-600 cursor-pointer border-b border-gray-100 dark:border-gray-600 last:border-0 text-sm"
-                  >
-                    <div class="font-medium text-gray-800 dark:text-gray-200">{{ customer.name }}</div>
-                    <div class="text-xs text-gray-500 dark:text-gray-400">{{ customer.phone }}</div>
-                  </div>
-                  <div v-if="filteredCustomers.length === 0" class="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
-                    No customers found
-                  </div>
-                </div>
-              </div>
-              <button
-                @click="showCustomerForm = true"
-                class="px-3 bg-indigo-600 text-white rounded-r-lg hover:bg-indigo-700 transition-colors"
-                title="Add New Customer"
-              >
-                <ModernIcon name="plus" size="sm" />
-              </button>
-            </div>
-            
-            <!-- Walk-in Customer Name Input -->
-            <div v-if="isWalkInCustomer" class="mt-2">
-              <input 
-                v-model="walkInName"
-                type="text"
-                placeholder="Enter Walk-in Customer Name (for Bill)..."
-                class="w-full px-3 py-2 border-2 border-indigo-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-indigo-700 dark:text-white text-sm"
-              />
-            </div>
+      <div class="sale-page__composer">
+            <h2>Add item</h2>
 
-            <!-- Invoice Date Input -->
-            <div class="mt-2">
-               <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">Invoice Date (Optional)</label>
-               <input 
-                 type="date" 
-                 v-model="invoiceDate"
-                 class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
-               />
-            </div>
-          </div>
-          
-          <div class="flex gap-3 w-full md:w-auto">
-            <div class="bg-orange-600 text-white px-4 py-2 rounded-lg shadow text-sm font-medium flex items-center">
-              <ModernIcon name="dollar" size="sm" class="mr-2" />
-              Balance: {{ formatCurrency(selectedCustomerInfo?.credit_used || 0) }}
-            </div>
-            <div class="bg-red-600 text-white px-4 py-2 rounded-lg shadow text-sm font-medium flex items-center">
-              <ModernIcon name="clock" size="sm" class="mr-2" />
-              Limit: {{ formatCurrency(selectedCustomerInfo?.credit_limit || 0) }}
-            </div>
-            <div class="bg-green-600 text-white px-4 py-2 rounded-lg shadow text-sm font-medium flex items-center">
-              <ModernIcon name="cash" size="sm" class="mr-2" />
-              Advance: {{ formatCurrency(selectedCustomerInfo?.advance || 0) }}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Content Area -->
-      <div class="flex flex-1 flex-col md:flex-row">
-        
-        <!-- Left Panel: Add Item & Cart -->
-        <div class="w-full flex flex-col border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
-          
-          <!-- Add Item Section -->
-          <div class="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
-            <h2 class="text-lg font-semibold text-indigo-700 dark:text-indigo-400 mb-3 flex items-center">
-              <ModernIcon name="shopping-cart" size="sm" class="mr-2" />
-              Add Item to Cart
-            </h2>
-            
-            <!-- Search Product (Show only if no product selected) -->
-            <div v-if="!selectedProductForCart" class="mb-4 flex gap-2">
+            <div v-if="!selectedProductForCart" class="mb-2.5 flex gap-1">
               <div class="relative w-full">
-                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <ModernIcon name="search" size="sm" class="text-gray-400" />
-                  </div>
                   <input
                     ref="searchInput"
                     v-model="searchQuery"
                     @input="searchProducts"
                     type="text"
-                    placeholder="Type product name or scan barcode..."
-                    class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                    placeholder="Product name or barcode..."
+                    class="pl-2"
                   />
-                  <!-- Dropdown results -->
-                  <div v-if="searchQuery.length > 1 && showSearchResults" class="absolute z-50 w-full mt-1 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg shadow-lg max-h-60 overflow-y-auto">
-                    <div 
-                      v-for="product in products" 
+                  <div v-if="searchQuery.length > 1 && showSearchResults" class="absolute z-50 w-full mt-1 max-h-56 overflow-y-auto rounded-lg border border-[rgba(28,64,74,0.12)] bg-white dark:bg-[#111c26] shadow-lg">
+                    <div
+                      v-for="product in products"
                       :key="product.id"
                       @click="selectProductForEdit(product)"
-                      class="px-4 py-2 hover:bg-indigo-50 dark:hover:bg-gray-600 cursor-pointer border-b border-gray-100 dark:border-gray-600 last:border-0"
+                      class="px-2.5 py-1.5 cursor-pointer border-b border-[rgba(28,64,74,0.06)] last:border-0 hover:bg-[rgba(28,64,74,0.06)]"
                     >
-                      <div class="flex justify-between">
-                        <span class="font-medium text-gray-800 dark:text-gray-200">{{ product.name }}</span>
-                        <span class="text-indigo-600 dark:text-indigo-400">{{ formatCurrency(product.sale_rate) }}</span>
+                      <div class="flex justify-between gap-3">
+                        <span class="font-medium">{{ product.name }}</span>
+                        <span class="text-[#c2410c]">{{ formatCurrency(product.sale_rate) }}</span>
                       </div>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">Stock: {{ product.current_stock }} | SKU: {{ product.sku }}</div>
+                      <div class="text-[0.65rem] text-[#5c7380]">Stock: {{ product.current_stock }} · {{ product.sku }}</div>
                     </div>
                   </div>
               </div>
-              
-              <button 
+
+              <button
+                type="button"
                 @click="showCustomItemModal = true"
-                class="px-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors flex items-center justify-center"
+                class="sale-page__icon-btn"
                 title="Add Custom Item"
               >
                 <ModernIcon name="plus" size="sm" />
               </button>
             </div>
 
-            <!-- Selected Product Display (Show when product is selected) -->
-            <div v-else class="mb-4 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 rounded-lg p-3 flex justify-between items-center">
+            <div v-else class="mb-2.5 flex justify-between items-center gap-2 rounded-lg border border-[rgba(28,64,74,0.12)] bg-[rgba(28,64,74,0.05)] px-2.5 py-1.5">
                 <div>
-                    <h3 class="text-sm font-bold text-indigo-900 dark:text-indigo-100">{{ selectedProductForCart.name }}</h3>
-                    <p class="text-xs text-indigo-700 dark:text-indigo-300">
-                        Stock: 
-                        <span class="font-bold">
+                    <h3 class="text-[0.78rem] font-semibold text-[#1c404a] dark:text-[#7dd3d8]">{{ selectedProductForCart.name }}</h3>
+                    <p class="text-[0.65rem] text-[#5c7380]">
+                        Stock:
+                        <span class="font-semibold">
                             {{ selectedProductForCart.type === 'panaflex_roll' ? selectedProductForCart.current_stock + ' sq.ft' : selectedProductForCart.current_stock + ' units' }}
                         </span>
                     </p>
                 </div>
-                <button 
+                <button
+                    type="button"
                     @click="clearSelectedProduct"
-                    class="px-3 py-1.5 bg-white dark:bg-gray-800 border border-red-200 dark:border-red-700 text-red-600 dark:text-red-400 rounded-md text-xs font-medium hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors flex items-center gap-1"
+                    class="px-2 py-1 text-[0.68rem] font-medium text-[#b91c1c] border border-[rgba(185,28,28,0.25)] rounded-md hover:bg-[rgba(185,28,28,0.06)]"
                 >
-                    <ModernIcon name="x" size="xs" />
-                    Change Product
+                    Change
                 </button>
             </div>
 
-            <!-- Item Details Inputs -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+            <div class="sale-page__grid mb-2.5">
               <!-- Panaflex Fields -->
               <div v-if="selectedProductForCart?.type === 'panaflex_roll'">
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Width (ft)</label>
-                <input
-                  v-model.number="panaflexForm.width"
-                  type="number"
-                  step="0.1"
-                  placeholder="Width"
-                  class="w-full px-3 py-2 border-2 border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:border-blue-700 dark:text-white"
-                />
+                <label>Width (ft)</label>
+                <input v-model.number="panaflexForm.width" type="number" step="0.1" placeholder="Width" />
               </div>
               <div v-if="selectedProductForCart?.type === 'panaflex_roll'">
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Length (ft)</label>
-                <input
-                  v-model.number="panaflexForm.length"
-                  type="number"
-                  step="0.1"
-                  placeholder="Length"
-                  class="w-full px-3 py-2 border-2 border-green-300 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-gray-700 dark:border-green-700 dark:text-white"
-                />
+                <label>Length (ft)</label>
+                <input v-model.number="panaflexForm.length" type="number" step="0.1" placeholder="Length" />
               </div>
 
-              <!-- Standard Fields -->
               <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Rate ({{ selectedProductForCart?.type === 'panaflex_roll' ? 'Per Sq.Ft' : 'Per Unit' }})</label>
-                <input
-                  v-model.number="cartItemForm.rate"
-                  type="number"
-                  class="w-full px-3 py-2 border-2 border-purple-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-gray-700 dark:border-purple-700 dark:text-white"
-                />
+                <label>Rate ({{ selectedProductForCart?.type === 'panaflex_roll' ? 'Per Sq.Ft' : 'Per Unit' }})</label>
+                <input v-model.number="cartItemForm.rate" type="number" />
               </div>
               <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Quantity</label>
-                <input
-                  v-model.number="cartItemForm.qty"
-                  type="number"
-                  min="1"
-                  class="w-full px-3 py-2 border-2 border-orange-300 rounded-lg focus:ring-2 focus:ring-orange-500 dark:bg-gray-700 dark:border-orange-700 dark:text-white"
-                />
+                <label>Qty</label>
+                <input v-model.number="cartItemForm.qty" type="number" min="1" />
               </div>
               <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Total Price</label>
-                <div class="w-full px-3 py-2 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-800 dark:text-white font-bold">
+                <label>Total</label>
+                <div class="px-2 py-1.5 rounded-lg border border-[rgba(28,64,74,0.12)] bg-[rgba(28,64,74,0.04)] font-semibold text-[#1c404a] dark:text-[#7dd3d8]">
                   {{ formatCurrency(calculatedItemTotal) }}
                 </div>
               </div>
               <div>
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Discount (%)</label>
-                <div class="relative">
-                  <input
-                    v-model.number="cartItemForm.discountPercent"
-                    type="number"
-                    min="0"
-                    max="100"
-                    class="w-full px-3 py-2 border-2 border-pink-300 rounded-lg focus:ring-2 focus:ring-pink-500 dark:bg-gray-700 dark:border-pink-700 dark:text-white pr-8"
-                  />
-                  <span class="absolute right-3 top-2 text-gray-500">%</span>
-                </div>
+                <label>Disc %</label>
+                <input v-model.number="cartItemForm.discountPercent" type="number" min="0" max="100" />
               </div>
-              
-              <!-- Stock Info -->
-              <div v-if="selectedProductForCart" class="flex flex-col justify-end pb-2">
-                <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Stock Update</div>
-                <div class="flex items-center space-x-2 text-sm">
-                   <span class="font-medium text-gray-600 dark:text-gray-300" title="Current Stock">{{ selectedProductForCart.current_stock }}</span>
-                   <ModernIcon name="arrow-right" size="xs" class="text-gray-400" />
-                   <span class="font-bold text-indigo-600 dark:text-indigo-400" title="Stock After Sale">{{ calculatedRemainingStock }}</span>
-                   <span class="text-xs text-gray-400">{{ selectedProductForCart.type === 'panaflex_roll' ? 'sq.ft' : 'units' }}</span>
+
+              <div v-if="selectedProductForCart" class="flex flex-col justify-end pb-0.5">
+                <label>Stock</label>
+                <div class="text-[0.75rem] text-[#5c7380]">
+                   {{ selectedProductForCart.current_stock }} → {{ calculatedRemainingStock }}
+                   {{ selectedProductForCart.type === 'panaflex_roll' ? 'sq.ft' : 'units' }}
                 </div>
               </div>
             </div>
 
-            <!-- Description Field -->
-            <div class="mb-4">
-                <label class="block text-xs text-gray-500 dark:text-gray-400 mb-1">Description (Optional)</label>
+            <div class="mb-2.5">
+                <label>Description</label>
                 <textarea
                   v-model="cartItemForm.description"
-                  placeholder="Enter custom description for invoice..."
-                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+                  placeholder="Invoice line note (optional)..."
                   rows="2"
                 ></textarea>
             </div>
 
-            <!-- Add Button -->
             <button
+              type="button"
               @click="addItemToCart"
               :disabled="!selectedProductForCart"
-              class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 rounded-lg shadow-sm transition-colors flex justify-center items-center disabled:opacity-50 disabled:cursor-not-allowed"
-              :class="{'bg-indigo-600 hover:bg-indigo-700 text-white': selectedProductForCart}"
+              class="w-full font-semibold py-1.5 rounded-lg flex justify-center items-center disabled:opacity-40 disabled:cursor-not-allowed"
+              :class="selectedProductForCart ? 'bg-[#1c404a] hover:bg-[#16353d] text-white' : 'bg-[rgba(28,64,74,0.12)] text-[#5c7380]'"
             >
-              <ModernIcon name="shopping-cart" size="sm" class="mr-2" />
-              ADD TO CART
+              Add to cart
             </button>
           </div>
 
-          <!-- Cart Table -->
-          <div class="flex-1 overflow-y-auto p-0">
-            <table class="w-full text-base text-left">
-              <thead class="text-sm text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 sticky top-0">
+          <div class="sale-page__cart">
+            <table>
+              <thead>
                 <tr>
-                  <th class="px-5 py-4">Product</th>
-                  <th class="px-5 py-4">Description</th>
-                  <th class="px-5 py-4 text-right">Price</th>
-                  <th class="px-5 py-4 text-center">Qty</th>
-                  <th class="px-5 py-4 text-center">Disc%</th>
-                  <th class="px-5 py-4 text-right">Total</th>
-                  <th class="px-5 py-4 text-center">Action</th>
+                  <th>Product</th>
+                  <th>Description</th>
+                  <th class="text-right">Price</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-center">Disc</th>
+                  <th class="text-right">Total</th>
+                  <th class="text-center"></th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-if="cart.length === 0">
-                  <td colspan="7" class="px-5 py-12 text-center text-gray-500 dark:text-gray-400">
-                    <div class="flex flex-col items-center justify-center">
-                      <ModernIcon name="shopping-cart" size="xl" class="mb-3 text-gray-300" />
-                      <p>Cart is empty. Add items from above.</p>
-                    </div>
+                  <td colspan="7" class="text-center text-[#5c7380] py-8">
+                    Cart is empty
                   </td>
                 </tr>
-                <tr 
-                  v-for="(item, index) in cart" 
+                <tr
+                  v-for="(item, index) in cart"
                   :key="index"
-                  class="bg-white border-b dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600"
                 >
-                  <td class="px-5 py-4 font-medium text-gray-900 dark:text-white">
+                  <td class="font-medium">
                     {{ item.name }}
-                    <div v-if="item.type === 'panaflex_roll'" class="text-sm text-gray-500">
+                    <div v-if="item.type === 'panaflex_roll'" class="text-[0.65rem] text-[#5c7380]">
                       {{ item.length }}x{{ item.width }} ({{ item.units_sqft }} sq.ft)
                     </div>
                   </td>
-                  <td class="px-5 py-4 text-sm text-gray-500">
+                  <td class="text-[#5c7380]">
                     <span v-if="editingIndex !== index">{{ item.description || '-' }}</span>
-                    <input 
-                      v-else 
-                      v-model="editingItem.description" 
-                      type="text" 
-                      class="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-indigo-500 dark:bg-gray-700 dark:text-white"
+                    <input
+                      v-else
+                      v-model="editingItem.description"
+                      type="text"
                       placeholder="Description..."
                     />
                   </td>
-                  <td class="px-5 py-4 text-right">
+                  <td class="text-right">
                     <span v-if="editingIndex !== index">{{ formatCurrency(item.rate) }}</span>
-                    <input 
-                      v-else 
-                      v-model.number="editingItem.rate" 
-                      type="number" 
-                      step="0.01" 
+                    <input
+                      v-else
+                      v-model.number="editingItem.rate"
+                      type="number"
+                      step="0.01"
                       min="0"
-                      class="w-24 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-indigo-500 text-right dark:bg-gray-700 dark:text-white"
+                      class="w-20 text-right"
                     />
                   </td>
-                  <td class="px-5 py-4 text-center">
+                  <td class="text-center">
                     <span v-if="editingIndex !== index">{{ item.qty }}</span>
-                    <input 
-                      v-else 
-                      v-model.number="editingItem.qty" 
-                      type="number" 
-                      min="1" 
+                    <input
+                      v-else
+                      v-model.number="editingItem.qty"
+                      type="number"
+                      min="1"
                       step="1"
-                      class="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-indigo-500 text-center dark:bg-gray-700 dark:text-white"
+                      class="w-14 text-center"
                     />
                   </td>
-                  <td class="px-5 py-4 text-center">
+                  <td class="text-center">
                     <span v-if="editingIndex !== index">{{ item.discountPercent || 0 }}%</span>
-                    <div v-else class="flex items-center justify-center">
+                    <div v-else class="flex items-center justify-center gap-1">
                       <template v-if="item.type === 'custom'">
-                        <span class="text-xs text-gray-400 mr-1">Rs.</span>
-                        <input 
-                          v-model.number="editingItem.discount" 
-                          type="number" 
-                          min="0" 
+                        <span class="text-[0.65rem] text-[#5c7380]">Rs</span>
+                        <input
+                          v-model.number="editingItem.discount"
+                          type="number"
+                          min="0"
                           step="0.01"
-                          class="w-20 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-indigo-500 text-center dark:bg-gray-700 dark:text-white"
+                          class="w-16 text-center"
                         />
                       </template>
                       <template v-else>
-                        <input 
-                          v-model.number="editingItem.discountPercent" 
-                          type="number" 
-                          min="0" 
-                          max="100" 
+                        <input
+                          v-model.number="editingItem.discountPercent"
+                          type="number"
+                          min="0"
+                          max="100"
                           step="1"
-                          class="w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-indigo-500 text-center dark:bg-gray-700 dark:text-white"
+                          class="w-14 text-center"
                         />
-                        <span class="ml-1 text-sm">%</span>
+                        <span>%</span>
                       </template>
                     </div>
                   </td>
-                  <td class="px-5 py-4 text-right font-semibold">
+                  <td class="text-right font-semibold">
                     <span v-if="editingIndex !== index">{{ formatCurrency(item.line_total) }}</span>
-                    <span v-else class="text-indigo-600 dark:text-indigo-400 font-bold">{{ formatCurrency(calculatedEditingItemTotal) }}</span>
+                    <span v-else class="text-[#c2410c]">{{ formatCurrency(calculatedEditingItemTotal) }}</span>
                   </td>
-                  <td class="px-5 py-4 text-center">
-                    <div v-if="editingIndex === index" class="flex justify-center gap-2">
-                      <button @click="saveCartItem(index)" class="text-green-600 hover:text-green-800" title="Save">
-                        <ModernIcon name="check" size="md" />
+                  <td class="text-center">
+                    <div v-if="editingIndex === index" class="flex justify-center gap-1">
+                      <button type="button" @click="saveCartItem(index)" class="text-[#1a6569]" title="Save">
+                        <ModernIcon name="check" size="sm" />
                       </button>
-                      <button @click="cancelEditCartItem" class="text-gray-500 hover:text-gray-700" title="Cancel">
-                        <ModernIcon name="x" size="md" />
+                      <button type="button" @click="cancelEditCartItem" class="text-[#5c7380]" title="Cancel">
+                        <ModernIcon name="x" size="sm" />
                       </button>
                     </div>
-                    <div v-else class="flex justify-center gap-2">
-                      <button @click="startEditCartItem(index, item)" class="text-blue-500 hover:text-blue-700" title="Edit">
-                        <ModernIcon name="edit" size="md" />
+                    <div v-else class="flex justify-center gap-1">
+                      <button type="button" @click="startEditCartItem(index, item)" class="text-[#1c404a]" title="Edit">
+                        <ModernIcon name="edit" size="sm" />
                       </button>
-                      <button @click="removeCartItem(index)" class="text-red-500 hover:text-red-700" title="Delete">
-                        <ModernIcon name="trash" size="md" />
+                      <button type="button" @click="removeCartItem(index)" class="text-[#b91c1c]" title="Delete">
+                        <ModernIcon name="trash" size="sm" />
                       </button>
                     </div>
                   </td>
                 </tr>
               </tbody>
             </table>
-          </div>
-
-          <!-- System Description Field -->
-          <div class="p-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-             <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">System Description (Internal Note - Not on Invoice)</label>
-             <textarea 
+            <div class="px-2.5 py-2 border-t border-[rgba(28,64,74,0.08)]">
+             <label>Internal note</label>
+             <textarea
                v-model="systemDescription"
                rows="2"
-               placeholder="Enter internal notes for this sale (Visible in Edit/Show only)..."
-               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white text-sm"
+               placeholder="Not printed on invoice..."
              ></textarea>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Bar: Payment -->
-      <div class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4 shadow-lg z-30">
-        <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <div class="text-center">
-              <div class="text-xs text-gray-500 uppercase">Items</div>
-              <div class="font-bold text-xl">{{ cart.length }}</div>
-            </div>
-            <div class="text-center">
-              <div class="text-xs text-gray-500 uppercase">Total</div>
-              <div class="font-bold text-2xl text-indigo-600">{{ formatCurrency(billTotal) }}</div>
             </div>
           </div>
 
-          <div class="flex flex-1 gap-3 w-full lg:w-auto">
+      <div class="sale-page__pay">
+          <div class="sale-page__totals">
+            <div>
+              <span>Items</span>
+              <strong>{{ cart.length }}</strong>
+            </div>
+            <div>
+              <span>Total</span>
+              <strong>{{ formatCurrency(billTotal) }}</strong>
+            </div>
+          </div>
+
+          <div class="flex flex-1 gap-2 min-w-[16rem]">
             <div class="flex-1">
-              <label class="block text-xs text-gray-500 mb-1">Discount</label>
-              <input 
-                v-model.number="discountAmount"
-                type="number" 
-                class="w-full px-3 py-2 border-2 border-red-300 rounded-lg focus:ring-2 focus:ring-red-500 dark:bg-gray-700 dark:border-red-700"
-              />
+              <label>Discount</label>
+              <input v-model.number="discountAmount" type="number" />
             </div>
             <div class="flex-1">
-              <label class="block text-xs text-gray-500 mb-1">Received</label>
-              <input 
+              <label>Received</label>
+              <input
                 v-model.number="paidAmount"
-                type="number" 
+                type="number"
                 :disabled="paymentMethod === 'credit'"
-                class="w-full px-3 py-2 border-2 border-teal-300 rounded-lg focus:ring-2 focus:ring-teal-500 dark:bg-gray-700 dark:border-teal-700 disabled:bg-gray-200 disabled:cursor-not-allowed"
               />
             </div>
             <div class="flex-1">
-              <label class="block text-xs text-gray-500 mb-1">Method</label>
-              <select 
-                v-model="paymentMethod"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600"
-              >
+              <label>Method</label>
+              <select v-model="paymentMethod">
                 <option value="cash">Cash</option>
                 <option value="credit">Credit</option>
                 <option value="bank">Bank Transfer</option>
@@ -451,20 +349,18 @@
             </div>
           </div>
 
-          <button 
+          <button
             v-if="can('pos.write')"
+            type="button"
             @click="processPayment"
             :disabled="!hasOpenRegister"
             :title="!hasOpenRegister ? 'Please open a cash register first' : ''"
-            class="w-full lg:w-auto bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-lg shadow-lg flex items-center justify-center transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            class="sale-page__pay-btn disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <ModernIcon name="printer" size="md" class="mr-2" />
-            PAY & PRINT
+            Pay & print
           </button>
-        </div>
       </div>
-
-    </div>
+  </div>
 
     <!-- Custom Item Modal -->
     <div v-if="showCustomItemModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60]">
@@ -523,7 +419,7 @@
           </div>
 
           <div class="flex gap-2 mt-6">
-            <button @click="addCustomItemToCart" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 shadow-lg">Add to Cart</button>
+            <button @click="addCustomItemToCart" class="flex-1 bg-[#1c404a] text-white py-2 rounded-lg hover:bg-[#16353d]">Add to Cart</button>
             <button @click="showCustomItemModal = false" class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg hover:bg-gray-300">Cancel</button>
           </div>
         </div>
@@ -539,7 +435,7 @@
           <input v-model="newCustomer.phone" placeholder="Phone" class="w-full px-3 py-2 border rounded-lg" />
           <textarea v-model="newCustomer.address" placeholder="Address" class="w-full px-3 py-2 border rounded-lg"></textarea>
           <div class="flex gap-2">
-            <button @click="saveNewCustomer" class="flex-1 bg-indigo-600 text-white py-2 rounded-lg">Save</button>
+            <button @click="saveNewCustomer" class="flex-1 bg-[#1c404a] text-white py-2 rounded-lg">Save</button>
             <button @click="showCustomerForm = false" class="flex-1 bg-gray-200 text-gray-800 py-2 rounded-lg">Cancel</button>
           </div>
         </div>
@@ -596,8 +492,7 @@
         </button>
       </div>
     </div>
-
-  
+  </div>
 </template>
 
 <script setup>
@@ -613,14 +508,15 @@ import ModernIcon from '@/components/ModernIcon.vue'
 const props = defineProps({
   activeRegisterSession: Object,
   hasOpenRegister: Boolean,
-  editSale: Object
+  editSale: Object,
+  walkInCustomer: Object,
 })
 
 // State
-const customers = ref([])
+const customers = ref(props.walkInCustomer ? [props.walkInCustomer] : [])
 const products = ref([])
 const cart = ref([])
-const selectedCustomer = ref(null)
+const selectedCustomer = ref(props.editSale ? null : (props.walkInCustomer?.id ?? null))
 const selectedCustomerInfo = ref(null)
 const searchQuery = ref('')
 const showSearchResults = ref(false)
@@ -738,14 +634,40 @@ const showSuccessModal = ref(false)
 const lastSaleResponse = ref(null)
 
 // Customer Search State
-const customerSearchQuery = ref('')
+const customerSearchQuery = ref(props.editSale ? '' : (props.walkInCustomer?.name ?? ''))
 const showCustomerDropdown = ref(false)
+
+const mergeCustomer = (customer) => {
+  if (!customer) return
+  if (!customers.value.some(c => c.id === customer.id)) {
+    customers.value = [customer, ...customers.value]
+  }
+}
+
+const applyDefaultCustomer = (list = customers.value) => {
+  if (props.editSale) return
+
+  const walkIn = props.walkInCustomer || list.find(c => c.name === 'Walk-in Customer')
+  if (walkIn) {
+    mergeCustomer(walkIn)
+    selectedCustomer.value = walkIn.id
+    customerSearchQuery.value = walkIn.name
+    return
+  }
+
+  if (!selectedCustomer.value && list.length > 0) {
+    selectedCustomer.value = list[0].id
+    customerSearchQuery.value = list[0].name
+    updateCustomerInfo()
+  }
+}
 
 // Computed
 const filteredCustomers = computed(() => customers.value)
 
 const isWalkInCustomer = computed(() => {
   if (!selectedCustomer.value) return false
+  if (props.walkInCustomer && props.walkInCustomer.id === selectedCustomer.value) return true
   const customer = customers.value.find(c => c.id === selectedCustomer.value)
   return customer && customer.name === 'Walk-in Customer'
 })
@@ -1041,20 +963,16 @@ const loadCustomers = async (query = '', isInitialLoad = false) => {
   try {
     const response = await axios.get('/api/customers/search', { params: { q: query } })
     customers.value = response.data
-    
-    if (isInitialLoad) {
-      // Set default to Walk-in Customer
-      const walkIn = customers.value.find(c => c.name === 'Walk-in Customer')
-      if (walkIn) {
-        selectedCustomer.value = walkIn.id
-        customerSearchQuery.value = walkIn.name
-        // Don't fetch info for walk-in to keep UI clean, or fetch if needed
-        // updateCustomerInfo() 
-      } else if (customers.value.length > 0) {
-        selectedCustomer.value = customers.value[0].id
-        customerSearchQuery.value = customers.value[0].name
-        updateCustomerInfo()
+
+    if (props.walkInCustomer && !customers.value.some(c => c.id === props.walkInCustomer.id)) {
+      const q = (query || '').toLowerCase()
+      if (!q || props.walkInCustomer.name.toLowerCase().includes(q)) {
+        mergeCustomer(props.walkInCustomer)
       }
+    }
+
+    if (isInitialLoad && !props.editSale) {
+      applyDefaultCustomer(customers.value)
     }
   } catch (e) {
     console.error('Failed to load customers', e)
@@ -1084,14 +1002,7 @@ const closeSuccessModal = () => {
   discountAmount.value = 0
   systemDescription.value = ''
   
-  // Reset to Walk-in Customer
-  const walkIn = customers.value.find(c => c.name === 'Walk-in Customer')
-  if (walkIn) {
-    selectedCustomer.value = walkIn.id
-  } else {
-    selectedCustomer.value = ''
-  }
-  
+  applyDefaultCustomer()
   walkInName.value = ''
   selectedCustomerInfo.value = null
 }
@@ -1199,10 +1110,11 @@ const initializeEditMode = () => {
     }
     updateCustomerInfo()
   } else {
-    // Walk-in
-    const walkIn = customers.value.find(c => c.name === 'Walk-in Customer')
+    const walkIn = customers.value.find(c => c.name === 'Walk-in Customer') || props.walkInCustomer
     if (walkIn) {
+        mergeCustomer(walkIn)
         selectedCustomer.value = walkIn.id
+        customerSearchQuery.value = walkIn.name
     }
     walkInName.value = sale.customer_name || ''
   }

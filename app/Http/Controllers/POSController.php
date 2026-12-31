@@ -53,10 +53,15 @@ class POSController extends Controller
             $editSale = Sale::with(['saleItems.product', 'customer', 'payments'])->find($saleId);
         }
 
+        $walkInCustomer = Customer::query()
+            ->where('name', 'Walk-in Customer')
+            ->first(['id', 'name', 'phone', 'whatsapp']);
+
         return Inertia::render('Sales/Create', [
             'activeRegisterSession' => $activeSession,
             'hasOpenRegister' => $activeSession !== null,
             'editSale' => $editSale,
+            'walkInCustomer' => $walkInCustomer,
         ]);
     }
 

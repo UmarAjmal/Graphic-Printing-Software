@@ -342,16 +342,26 @@ class CustomerController extends Controller
         // Replace spaces with % to allow partial matching (e.g. "Ali  Raza" matches "Ali Raza", "Ali Ahmad Raza")
         $search = str_replace(' ', '%', $input);
         
-        $customers = Customer::where(function($query) use ($search, $input) {
-                $query->where('name', 'like', "%{$search}%")
-                      // Keep phone search strict/original or also loose? usually phone is no spaces. 
-                      // Let's use strict input for phone to avoid matching everything if someone types "0300 123" with space
-                      ->orWhere('phone', 'like', "%{$input}%")
-                      ->orWhere('whatsapp', 'like', "%{$input}%");
+        $customers = Customer::query()
+            ->when($input !== '', function ($query) use ($search, $input) {
+                $query->where(function ($inner) use ($search, $input) {
+                    $inner->where('name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$input}%")
+                        ->orWhere('whatsapp', 'like', "%{$input}%");
+                });
             })
-            ->orderBy('name', 'asc')
+            ->orderByRaw("CASE WHEN name = 'Walk-in Customer' THEN 0 ELSE 1 END")
+            ->orderBy('name')
             ->limit(50)
             ->get(['id', 'name', 'phone', 'whatsapp']);
+
+        $walkIn = Customer::query()
+            ->where('name', 'Walk-in Customer')
+            ->first(['id', 'name', 'phone', 'whatsapp']);
+
+        if ($walkIn && $customers->contains('id', $walkIn->id) === false && ($input === '' || stripos($walkIn->name, $input) !== false)) {
+            $customers = $customers->prepend($walkIn)->unique('id')->values();
+        }
 
         return response()->json($customers);
     }
